@@ -10,8 +10,15 @@ body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 .loader-content{position:relative;box-sizing:border-box;width:min(100%,420px);padding:0 16px}
 .loader-content h1{font-size:22px;line-height:28px;height:28px;margin:0 0 10px}
 #status{font-size:14px;line-height:22px;min-height:22px;margin:10px 0 0}
-#error{position:absolute;inset-inline:16px;top:100%;margin:8px 0 0;font-size:14px;line-height:22px;white-space:pre-wrap;color:var(--error);overflow-wrap:anywhere}
+#loader-feedback{position:absolute;inset-inline:16px;top:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#error{margin:0;font-size:13px;line-height:20px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;opacity:.8}
 #error:empty{display:none}
+#loader-feedback.is-error #error{color:var(--error);opacity:1}
+#loader-retry{font:inherit;font-size:13px;font-weight:600;padding:8px 18px;border:1px solid transparent;border-radius:8px;background:#a9501e;color:#fff;cursor:pointer}
+:root[data-theme=dark] #loader-retry{background:#e2b77b;color:#25211b}
+#loader-retry:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#loader-retry[hidden]{display:none}
+@media(max-height:350px){#loader-feedback{position:static;margin-top:8px}}
 #packed-html{display:none!important}
 .loader-trio{display:flex;align-items:end;justify-content:center;gap:4px;box-sizing:border-box;height:99px;padding-top:14px}
 .loader-trio img{width:72px;height:72px;flex:0 0 72px;object-fit:contain;image-rendering:pixelated;display:block}
@@ -24,39 +31,90 @@ body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.loader-trio.is-playing img{animation:none}}
 </style><script>try{document.documentElement.dataset.theme=localStorage.getItem('pokecatch-offline-theme')||'light'}catch{}</script>
 <script>
-document.addEventListener('DOMContentLoaded',async()=>{
-  try {
-    const data=document.getElementById('packed-html');
-    if(!data) throw Error('网页数据缺失，请重新上传完整文件。');
-    const encoded=data.textContent.replace(/\s/g,'');
-    if(encoded.length!==7698120) throw Error('上传的网页不完整：数据长度不正确。');
-    if(typeof DecompressionStream!=='function') throw Error('当前浏览器版本过旧，请使用新版 Chrome 或 Edge。');
-    const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
-    if(bytes.length!==14206473) throw Error('解压后网页长度不正确。');
-    const restored=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    if(!restored.trimEnd().endsWith('</body></html>')) throw Error('网页尾部不完整。');
-    await window.__rubickIntroReady;
-    document.open();
-    document.write(restored);
-    document.close();
-  } catch(e) {
-    const status=document.getElementById('status'), error=document.getElementById('error');
-    if(status) status.textContent='网站加载失败';
-    document.querySelector('.loader-trio')?.classList.add('is-failed');
-    if(error) error.textContent=e.message;
-    console.error('Rubick Tools startup:',e);
+(()=>{
+  const EXPECTED_ENCODED=7698120, EXPECTED_BYTES=14206473;
+  const $=id=>document.getElementById(id);
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  let phase='下载网页资源', watchTimer, failed=false;
+  function feedback(message='',isError=false){
+    const box=$('loader-feedback'),note=$('error'),retry=$('loader-retry');
+    if(!box||!note||!retry)return;
+    note.textContent=message;box.classList.toggle('is-error',isError);
+    retry.hidden=!message;
   }
-},{once:true});
+  function stage(label){
+    phase=label;const status=$('status');if(status)status.textContent=`正在${label}…`;
+    feedback();clearTimeout(watchTimer);
+    watchTimer=setTimeout(()=>feedback(`仍在${label}，可能需要更长时间。可继续等待，或重新加载。`),15000);
+  }
+  // The initial page can paint while the single-file data is still downloading.
+  window.__rubickLoaderStart=()=>{
+    $('loader-retry').addEventListener('click',()=>location.reload());
+    stage('下载网页资源');
+  };
+  function fail(e){
+    if(failed)return;failed=true;clearTimeout(watchTimer);
+    const status=$('status'),trio=document.querySelector('.loader-trio');
+    if(status)status.textContent='网站加载失败';
+    // Keep the sprites visible, but stop the looping animation on error.
+    if(trio)trio.classList.remove('is-playing');
+    feedback(`${phase}失败：${e&&e.message?e.message:'未知错误'}。请重新加载。`,true);
+    console.error('Rubick Tools startup:',phase,e);
+  }
+  // Yield a paint opportunity between expensive operations, with the timer
+  // fallback also working when the tab is not visible.
+  function paint(){return new Promise(resolve=>{
+    let done=false,timer=setTimeout(finish,80);
+    function finish(){if(done)return;done=true;clearTimeout(timer);resolve()}
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(finish,0));
+  })}
+  async function unpack(compressed){
+    const controller=new AbortController();let timeout;
+    try{
+      const work=new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'),{signal:controller.signal})).arrayBuffer();
+      const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>{reject(Error('解压超时'));controller.abort()},45000)});
+      return new Uint8Array(await Promise.race([work,deadline]));
+    }finally{clearTimeout(timeout)}
+  }
+  document.addEventListener('DOMContentLoaded',async()=>{
+    try{
+      stage('校验网页资源');await paint();
+      const data=$('packed-html');
+      if(!data)throw Error('网页数据缺失');
+      let encoded=data.textContent.trim();
+      if(encoded.length!==EXPECTED_ENCODED)encoded=encoded.replace(/\s/g,'');
+      if(encoded.length!==EXPECTED_ENCODED)throw Error('网页数据长度不正确，可能下载不完整');
+      if(typeof DecompressionStream!=='function')throw Error('当前浏览器版本不支持网页解压，请更新浏览器');
+      stage('解压网页数据');await paint();
+      let compressed;
+      if(typeof Uint8Array.fromBase64==='function')compressed=Uint8Array.fromBase64(encoded);
+      else{
+        const raw=atob(encoded);compressed=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)compressed[i]=raw.charCodeAt(i);
+      }
+      encoded=null;
+      const bytes=await unpack(compressed);compressed=null;
+      stage('校验解压结果');await paint();
+      if(bytes.length!==EXPECTED_BYTES)throw Error('解压后网页长度不正确');
+      const restored=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+      if(!restored.trimEnd().endsWith('</body></html>'))throw Error('网页尾部不完整');
+      stage('进入查询站');await paint();
+      // Artwork readiness and animation are cosmetic; neither can block entry.
+      await Promise.race([Promise.resolve(window.__rubickIntroReady).catch(()=>{}),delay(4200)]);
+      clearTimeout(watchTimer);
+      document.open();document.write(restored);document.close();
+    }catch(e){fail(e)}
+  },{once:true});
+})();
 </script></head>
-<body><main id="rubick-loader"><div class="loader-content"><h1>Rubick Tools</h1><div class="loader-trio" aria-hidden="true"><img alt="" width="72" height="72"><img alt="" width="72" height="72"><img alt="" width="72" height="72"></div><p id="status" role="status">正在加载查询站…</p><p id="error"></p></div></main>
+<body><main id="rubick-loader"><div class="loader-content"><h1>Rubick Tools</h1><div class="loader-trio" aria-hidden="true"><img alt="" width="72" height="72"><img alt="" width="72" height="72"><img alt="" width="72" height="72"></div><p id="status" role="status" aria-live="polite">正在下载网页资源…</p><div id="loader-feedback"><p id="error" role="status"></p><button id="loader-retry" type="button" hidden>重新加载</button></div></div></main>
 <script>
 (()=>{const variants={"p":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAIVBMVEUAAAAQEBA5KTlzSmqLYoO0KRC9lLTVrM3eUjne3t7////m1jcrAAAAAXRSTlMAQObYZgAAAqtJREFUWMPtVrFuFDEQvQLJ9cIRKXTrcIBS3l1FtznL268UCdqTmRVUBq08Eh1d6jSw6RIkovgrmbGX5Bp790qkfdJV57dv3sx4xovFjBkzZiQg0B5HQMQjCa6dEMZBFAgTCIcfRcCpBBTiyTSOh4Ro7VNoOCk9QWJy+hl2MTmpGCGmlkE4BIB/rPHzFum8UXWMy443h3jWgSJo03WQkxhKjFhrFQC11sCVwJTVwXBnlJJSvlbKALR2IcCmCZQZTQLFi626kKwCaUIISaAxRhVnOzq8LskIdxNmSwBaVXKz3Sq1k0sm5BOFjgw8lxtW2MlSQZuphWB1p9jx2YYU1pIkwGHynob2cSFDxNisZRFiatMEzohT1XcZUX6mmBQ3SZZgKv8tEk78nvNUt5gJaYHmrb+LAl/8dcmlSCqwaSKc+/tAOPX+D5uo2UR6QDHBBwHv/QMRWMGKjAoTvjayeUUEzwo6JK+1SQKdvG1WLBAIhj0jJAlOUez3zerEDyHpthU8oGyqNVTFX16FiO7kUgN3U9oDdqq6+U2u/XsiUFrpRrTUTJi2YNTp9c9mdUPeH/ZMcC4zPAR390X/ScqPdL6XJV9StOkqEMGYisvwpu/7PXcrNZ8QFjMXyFR9ZOypvXXoVkRIVxpVdfuyGfqVm5VHmoBMUKZalpcfrs5/yXgdQs1ytjtFA+Pd1Y87WfAQoCs3ttcMM2RZhvMtAUcJRCmKZRxkODbDMUymiFCFMYKl2tXA49Wo4bwdWT/sE4A+rzWFP7q8qEpkk+qnjAkZHVsRIm44B1rruKbFhJ1IPwecosdUZFRwSJY7mHk558P2F3HDHezhsTeSiMtdxDUDmXI//mM5PxhazwFMeWtxARwcQQh6rCCYMPndMeoh8fo47rkojn0tzpgx47/BXzZ1RnAIYtZ6AAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAJFBMVEUAAAAQEBBSQWJqAACDWmqsas20GBjFi83VpN7V1dXeSjH///8/tzEyAAAAAXRSTlMAQObYZgAAAs5JREFUWMPtlr9r20AUx2URPGTqHYpKnMU5Lnbj7J1zx5MbvEXokEcrBA3dChbKWpNSr4UuJYstPGlLtpJ/ru9Odn4U/Ujpqi8adPD93Hv33jshy2rVqlWrVzr/a73H6v17wes1nMgGIDl/tX0aiCbAf17IYZrAuyZA9Z/SUWkaNAFe+gSACjFAQ0bWMFX+sz8FOG8GVH+PMQtCTGgOTRkhkCh6ohRTCQbwAKxmwFdaaE/nQWNG9hC33flT9QYAXUbGr5oz2gE6QIABGorK+jaeeQskEJgaMVY9fgc+NYCuaBpgiYAS5qnqMB31Pk2QCE0AlABQKqhuhc0LIA1NzwAkeKp2XAmmkhQtgEIN5+5oQLd4zviWaJiNoSbw8X/s/IL16wCuG4ZZnd7Dk2qBs6FpsX/3sLM7dXfa5mcPZiQOHwtgHIvaM3Tg7B5vmRJHBTC+Ytf1w+Gc/uDYqcOjx5/on1xxGES1QEf+wnKKu98M/TzT726c1xEHuv6CAg62mCxTCeCl80ldCLUVlmezvCUYKPw+KvfmuTn21i8JbJa633y6ZLMy/z6DfGVZVI8nCEesIQsvGePOzXJYGqJ7sITJyrIdQgj01r0MMhDHjDk3i0+LVRkR8entxLIJlkXLwapKlzAI5ze3pUCXcm+R2+LjZwNgtcbkOqbgYYxSwIooB7aiBZDpTkfXMgLBwy/lQDfCdvU6g2iUj3JzHcYwcICA16toAiYFIvcjf33JilHFAASfWbl/P6Poo3hcWtxn1IDEjoir/FzowWCbYnedFJdxl7gVCW0uAskwxMXI0X6TlMRvWFyV0MU3YBqYLtaE0O1HoOZbvDF+9KmlLkqHFkSlf/8DHG83nhajY7PaEFlw7MZxRBmT3tddnySvDnEl3JnuHY4ev3xurORVQOSaYnTjGAs/e8M/yYviRW8CXk6I+69/QDOrVatWrVr9h/4Azc4JseK5iEYAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAJ1BMVEUAAAAQEBBKKUpaSpxqYnt7YqSUc7S0i729rL3e1d7/Wlr/lJT/9v8XUOCgAAAAAXRSTlMAQObYZgAAAqlJREFUWMPtlr2Om0AQx8G8gLElLKWycYSj6IqDjXHk7vrrkK5nVwy9T9qtU0bKI6RJrru8QagcuUixD5UZcDhOMrtQRvG/QDKeH/O1M+A4V1111f8kb6z9bjrSXg4Fkvq6U8VAwON0ZUpmA4GUAE8piE1WrH720ls6HnAn8XZKFiZgAuwWgYN3cFLgHt8pJYUZKB/Z7USt5RqAp1xhROYUIlDqMVEcUkAJJSUwI4AulDqUAhqVJRRDAGglITMDGJPsAgAsNlcfXZQSvZRn+8IGoAugYmK2tUQDLE0AFbP1kLEZ3nS5KaYFAW0KlLMb9ACug/9GXaBgLHHchYTwYlCb2cFxVpiykh3AX1DdLhZ3o1TouNDap5gzo0Jvovxy/GgaBm0LQioSwzor1QcAnuYgak6F5M+1B2w3xjjt60EpIl4DSr5HoCAP+KPPARUe9rULlVcIpOQBdRlwQioL7L/T2VZ+9TOFKGMPVKxpb5szBKoZ2iTfEOCYBNL9UzrJWAKieoNBiap6ghUCW+NIrFksxI+KYto/p/wTlYmZDuyExRz2T00f+LtjDcSmEQpj6tfZXgcEJHPjzK3gY0OEb3UDMLY0AS6IU0j6ctJHmochgD5pfa9/fz3SPNgA7MWHBtD3wSAA48aH689a39XzMACAG3z+Sf+KoMnZAuAR5DcIkH2Tc2IGXGoBVilqdgABiXUzwctIE8DCpSUJaLcSac3M6899eO3ADmxfOyCZVz7bdu0TZnGAM8FoLut4CJ2bzzcByd9Iale5xZ48hGcgpf2U217sFJLfABgZ7mUbMKFs/Tna0/YYBCCRuL7v02Yr7QCdjfPbPKpfpFYPQoCYvixPK+BGUe53DmJu/fDx/Wl3P8fOCCGQilGffKuA++M+Kt2R9lddddU/pz9lOUF//A0VQQAAAABJRU5ErkJggg=="],"s":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAJFBMVEUAAAAQEBBanNViGHt7Spx7xe6k5v+se820KRDeUjne3t7///8vkLhxAAAAAXRSTlMAQObYZgAAArJJREFUWMPtVrGOEzEQjSjcb+AkdFTrk7dffKCgKxMpBZ2jWSFoTJCnoSRSPiAN0FFefRISuep0cMX555ixl7s0tjcl0j4pVfz2zZsZz3gyGTFixIgEBNrjCIh4JMF1A8I4iAJhAOHwowg4lIBCPJrGckiI1j6GhoPSEyQGp59hJ4OTihFiaBmEQwD4xyqft0jnjWxiXLbcHOLJGiRBmfUachJ9iREbJQOgUQq4Epiy2hteGym11i+lNACdnQiwaQJlRpFA9Wy5/aJZBdKEEJJAY4yszjfb7XbekhHuJsyWAJSs9WK53G43esqEfKLQkYGnesEKG91K6DK1EKzuJDs+X5DCXJMEOEze09A+LmSIGIu5rkJMXZrAGXGy/qwj2vcUk+QmyRJM7T9FwolfcZ6aDjMhTdC89rdR4IO/arkUSQU2TYQLfxcIp97/YRMNm0gPKCb4IOC9vycCK1iRUWHCx53evSCCZwUVktfZJIFO3uxmLBAIhj0jJAlOUux3u9mJ70NSXSd4QNlUa8iavzwLEd3qqQLuprQHXMv6+je59m+JQGmlG9FRM2HagpGnVz93s2vyfr9ignOZ4SG4u8/277T+Tuf3uuVLijZdBSIYU3MZXu33+xV3KzWfEBYzF8jU+8hYUXur0K2IkK40yvrm+a7vV25WHmkCMkGZetp+/XZ58UvH6xBqlrO9lvJMv7n8casrHgJ05Up7zTBDt2043xGwSCBKVU3jIMPSDMcwmSJCFUoES7VrgMerkf15W1g/7BOAPq8UhV9cXlQlskn1k8aEjJZWhIgbzoFSKq5pMWAn0s8Bp+ghFRkV7JPlDmZeznm//UXccAd7uPRGEnG5i7hmIFPuh38s5wdD6zmAIW8tLoCDIwhBjxUEEwa/O4oeEq+P456L4tjX4ogRI/4b/AV0fyaHZkyRngAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAJFBMVEUAAAAIMaQQEBApYtVSQWpalP+DWnOsatXFi9XVpObV1dX////YLi4UAAAAAXRSTlMAQObYZgAAAsxJREFUWMPtlj1v2zAQhgVbyR/oHygoWimSxZDSzEZMs26yGIbkOaDpU7MGgiivHWxlLYy0WjN0aLYgU/PneqTsfBT6SNFVLzSIwPvwjndHQZbVqlWrVq908dd6n9X795PXa/gkG4D1xavts0Q0AfHzQo6zNbxvAtTgKR2VZUkTEGVPAKgUAzRkZI0zFT/7M4CLZkAN9hmzIMWEVtCUEQJrRT8pxdQaA0QAVjMQKy20Z6ukMSN7jNvu/Jl6A4AuI+NXzRntAB0gwQANRWUDG8+8BdaQmBoxVj1+BzE1gK5olmCJgBIWqeowHfUhWyORmgAoAaBUUt0KmxdAlpqeAUiIVO24EkxlXbQACjWcu6MB3eIV41uiYTbGmsAnvt35BRvUAVw3DLM6u4cn1QLnY9Pi+O5hZ3fr7rTNzx/MSBw+FsDcF7Vn6MD5Pd4yJY4KYH7MTuqHwz275dipw6PHn+hfHHMYerVAR/7Ccoq73wz9PNDvjh/WEQe6/oICDrZY5JkEiLLVoi6E2grLM8tvCAZKf4zKvWFojr31SwKzXPebL3PWL/PvMQgnlkX1eIJwxRSC9Iox7l7n49IQ3YMcFhPLdgkh0Jv2AghAnDLmXm++bCZlhMeXNwvLJlgWLRerKh3CIF1d35QCXcqjTWiLdx8NgNWakxOfQoQxSgHLoxzYhBZAoDvtnUgPBE+/lgNdD9vV6wy9UTgKzXWYw9AFAlGvogmYFIgw9uLpFStGFQMQfPrl/r2Aoo/icWlxn1FD4rvCr/JzoQeDzYrddVJc+l3iVCQ0u0wkwxCXI1f7TVISv2F+VUKX34FpYLmZEkK3H4Gab/HM+NGncl2UDi2ISv/eZzjdbrwsRsdmtSGC5NTxfY8yJqNvuz5JXh3iWDh93TscPX713FjJqwDPMcXo+j4Wvv+Gf5IXxfPeBLycEOdf/4D6VqtWrVq1+g/9AVMCRRCC9L6IAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAJ1BMVEUAAAAQEBA5OWJaWntqYntqaot7e5yUlLS9amq9rL3e3t7ulJT///8/3+oQAAAAAXRSTlMAQObYZgAAAqlJREFUWMPtlr2Om0AQx8G8gLElnNLGEU6kKw42xk55/XVI17Mrht4n7dbJNSelShvlEfIAkagcuYm0D5UZcDhOMrtQRvG/QDKeH/O1M+A4V1111f8kb6z9bjrSXg4Fkvq6U8VAwON0ZUpmA4GUAE8piE1WrH720ls6HnAn8XZKFiZgAuwWgYN3cFLgHt8pJYUZKB/Z7USt5RqAp1xhROYUIlDqMVEcUkAJJSUwI4AulDqUAhqVJRRDAGglITMDGJPsAgAsNlcfXZQSvZRn+8IGoAugYmK2tUQDLE0AFbP1kLEZ3nS5KaYFAW0KlLMb9ACug/9GXaBgLHHchYTwYlCb2cFxVpiykh3AX1DdLhZ3o1TouNDap5gzo0Jvovxy/GgaBm0LQioSwzor1QcAnuYgak6F5M+1B2w3xjjt60EpIl4DSr5DoCAP+KPPARUe9rULlVcIpOQBdRlwQioL7D/T2VZ+9TOFKGMPVKxpb5szBKoZ2iSfEOCYBNL9UzrJWAKieoNBiap6ghUCW+NIrFksxJeKYto/p/wrlYmZDuyExRz2T00f+PtjDcSmEQpj6tfZXgcEJHPjzK3gY0OEb3UDMLY0AS6IU0j6ftJHmochgD5pfa9//zjSPNgA7MWHBtD3wSAA48aH629a39XzMACAG3z+Sf+KoMnZAuAR5DcIkH2Tc2IGXGoBVilqdgABiXUzwctIE8DCpSUJaLcSac3M6899eO3ADmxfOyCZVz7bdu0TZnGAM8FoLut4CJ2bzzcByd9Iale5xZ48hGcgpf2U217sFJLfABgZ7mUbMKFs/Tna0/YYBCCRuL7v02Yr7QCdjfPbPKpfpFYPQoCYvixPK+BGUe53DmJu/fDx/Wl3P8fOCCGQilGffKuA++M+Kt2R9lddddU/pz9Ky0Cb0bx5VAAAAABJRU5ErkJggg=="]};const mode=Math.random()<.5?'p':'s';const trio=document.querySelector('.loader-trio'),imgs=[...trio.querySelectorAll('img')];
 imgs.forEach((img,i)=>img.src=variants[mode][i]);
+window.__rubickLoaderStart();
 window.__rubickIntroReady=(async()=>{
-  // Begin the opening sequence after the local sprites are ready to draw.
-  await Promise.all(imgs.map(img=>typeof img.decode==='function'?img.decode().catch(()=>{}):Promise.resolve()));
+  // A slow or broken image decoder must not hold up the page.
+  await Promise.race([Promise.all(imgs.map(img=>Promise.resolve().then(()=>typeof img.decode==='function'?img.decode():undefined).catch(()=>{}))),new Promise(resolve=>setTimeout(resolve,700))]);
   await new Promise(resolve=>{
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(resolve,1800);return;}
     const last=imgs[2];
