@@ -1,0 +1,254 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light;--panel:#fdfcf8;--ink:#43504a;--muted:#68716a;--line:#d9d6ce;--field:#f5f4ed;--soft:#ebe9e0;--accent:#a74f23;--accent-ink:white;--green:#27674f;--green-bg:#e1eee4;--green-line:#b5cbbd;--gold:#946021;--gold-bg:#f4ead7;--gold-line:#dfcda6;--purple:#76499d;--purple-bg:#eee5f8;--purple-line:#cdb2e4;--hover:#e7e3d9}
+:root[data-theme=dark]{color-scheme:dark;--panel:#1c1c1c;--ink:#e2e2e2;--muted:#b0b0b0;--line:#383838;--field:#151515;--soft:#272727;--accent:#484848;--accent-ink:white;--green:#abd5bf;--green-bg:#26372f;--green-line:#415c4d;--gold:#e8c88c;--gold-bg:#392f20;--gold-line:#675437;--purple:#d1a8f2;--purple-bg:#392b49;--purple-line:#674b81;--hover:#303030}
+*{box-sizing:border-box}html,body{margin:0;color:var(--ink);background:transparent;font:14px/1.5 Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{padding:0 0 24px}h2,h3,p{margin:0}button,select{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:8px;background:var(--field);padding:9px 11px;min-height:39px}button{cursor:pointer;font-weight:700}button:hover:enabled{background:var(--hover)}button:disabled,select:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.primary:hover:enabled{background:var(--accent);filter:brightness(1.12)}[hidden]{display:none!important}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px}.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:32px 12px}.heading{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:18px;font-weight:800}.controls{display:grid;grid-template-columns:minmax(150px,2fr) minmax(110px,1fr) minmax(115px,1fr) minmax(100px,.75fr) auto;gap:10px;align-items:end}label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;min-width:0}select{width:100%;min-width:0;color:var(--ink)}.meta{margin-top:10px;line-height:1.65}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.metric{border:1px solid var(--line);background:var(--soft);border-radius:11px;padding:12px 15px;min-width:0}.metric span{font-size:12px;color:var(--muted);display:block}.metric strong{font-size:26px;font-weight:850;line-height:1.25;display:block;overflow-wrap:anywhere}.metric small{font-size:11px;color:var(--muted)}
+.next-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}.next-item{border:1px solid var(--line);background:var(--field);padding:12px;border-radius:11px;min-width:0}.next-item b{display:block;font-size:22px;color:var(--green);font-weight:800;overflow-wrap:anywhere}.next-item span{display:block;color:var(--muted);font-size:12px}.next-item small{color:var(--muted);font-size:11px}.callout{border:1px solid var(--gold-line);background:var(--gold-bg);color:var(--gold);padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.65;margin-top:10px}.ok{color:var(--green)}.list-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th{background:var(--soft);font-size:12px;color:var(--muted);font-weight:700}td,th{padding:10px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}tr.selected td{background:var(--green-bg)}td strong{font-size:15px}td button{min-height:32px;font-size:12px;padding:5px 9px}td button[aria-pressed=true]{color:var(--green);border-color:var(--green-line);background:var(--green-bg)}.chip{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:750;display:inline-flex;white-space:nowrap;background:var(--soft);border:1px solid var(--line)}.chip.tier1,.chip.good{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}.chip.tier2{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-line)}.chip.tier4{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-line)}.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}.pager button{min-height:32px;padding:5px 9px}
+.routes{display:grid;gap:10px}.route{border:1px solid var(--line);background:var(--field);border-radius:12px;padding:13px}.route-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:10px}.route h3{font-size:15px}.candidates{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px}.candidate{border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;min-width:0;text-align:center}.candidate img{width:76px;height:76px;object-fit:contain;image-rendering:pixelated;display:block}.no-art{display:grid;place-items:center;width:76px;height:76px;color:var(--muted);font-size:11px}.candidate b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}.candidate strong{font-size:17px;color:var(--green)}.candidate .chip{margin-top:auto}.help ol{padding-left:1.55em;margin:8px 0 0;line-height:1.8;color:var(--muted)}.help strong{color:var(--ink)}.right{font-size:12px;color:var(--muted)}
+@media(max-width:850px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls label:first-child{grid-column:1/-1}.controls .primary{grid-column:1/-1}}@media(max-width:480px){.panel{padding:12px}.metrics,.next-grid{gap:6px}.metric,.next-item{padding:9px 7px}.metric strong,.next-item b{font-size:18px}.metric span,.next-item span{font-size:11px}.candidates{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.candidate img,.no-art{width:64px;height:64px}td,th{padding:8px 9px}}
+/* Search controls stay at the title, and wrap on small screens. */
+.heading-search{display:flex;flex:1 1 360px;max-width:560px;gap:8px;align-items:center;min-width:0;margin-left:8px}
+.heading-search input{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--field);padding:9px 11px;min-height:39px;flex:1;min-width:0;width:100%}
+.heading-search input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.heading-search input:disabled{opacity:.5}
+.heading-search button{flex:none}.target-note{margin-bottom:12px;line-height:1.6;font-size:12px;color:var(--muted)}
+.target-result{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--green-line);border-radius:11px;background:var(--green-bg);color:var(--ink)}
+.target-result img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;flex:none}.target-result .target-info{flex:1;min-width:0}.target-result b{font-size:15px;color:var(--green);display:block}.target-result .target-route{font-size:13px;margin:3px 0}.target-result button{flex:none}
+@media(max-width:700px){.heading-search{order:3;max-width:none;flex-basis:100%;margin:0}.target-result{flex-wrap:wrap}.target-result button{margin-left:auto}}
+/* Route progress is deliberately compact; upcoming map slots can scroll independently. */
+.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.map-stat{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:12px;min-width:0}
+.map-stat span,.map-stat small{display:block;color:var(--muted);font-size:12px}.map-stat b{display:block;font-size:17px;margin:4px 0;overflow-wrap:anywhere}
+.map-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:12px;max-height:224px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+.map-stop{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field);min-width:0}
+.map-stop strong{font-size:13px;display:block;overflow-wrap:anywhere}.map-stop small{color:var(--muted);font-size:11px;display:block;margin-top:2px}
+.map-stop.saved{border-color:var(--green-line)}.map-stop.estimate{border-color:var(--gold-line)}.map-stop.focused{background:var(--green-bg)}
+.route-badge{margin-top:4px;display:block;width:max-content;max-width:100%;white-space:normal}
+.path-heading{font-weight:750;display:block;color:var(--ink);margin-bottom:3px}
+.path-mini{white-space:normal;min-width:100px}
+.target-plan{margin-top:7px;padding-top:8px;border-top:1px solid var(--green-line);font-size:13px;line-height:1.65}
+.target-plan strong{color:var(--green)}.route.aligned-route{border-color:var(--green-line)}.route.entry-route{border-color:var(--gold-line)}
+.entry-note{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+@media(max-width:700px){.map-grid{grid-template-columns:1fr 1fr}.map-stat:last-child{grid-column:1/-1}.map-track{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+@media(max-width:420px){.map-grid{grid-template-columns:1fr}.map-stat:last-child{grid-column:auto}}
+/* Preserve a direct route to the original Pokédex when a collection card links here. */
+.target-feedback{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.target-feedback .target-note{flex:1;min-width:180px}.target-feedback .dex-link{flex:none;font-size:12px;min-height:28px;padding:4px 9px;margin-bottom:10px;color:var(--ink)}
+</style></head><body><main>
+<section class="panel"><div class="heading"><h2>野外闪光序列</h2><div class="heading-search"><input type="search" id="target-input" list="target-options" placeholder="输入目标精灵名称或图鉴编号" aria-label="目标精灵" disabled><datalist id="target-options"></datalist><button id="target-search" class="primary" disabled>搜索</button></div><span id="status" class="muted" aria-live="polite">请先导入存档</span></div>
+<div class="target-feedback"><p id="target-note" class="target-note" aria-live="polite" hidden></p><button id="target-dex" class="dex-link" hidden>查看图鉴</button></div><div class="controls"><label>预测章节<select id="chapter" disabled><option>尚未导入存档</option></select></label><label>闪率树果<select id="berry" disabled><option value="auto">按存档生效状态</option><option value="off">不使用闪率树果</option><option value="on">假设星桃果 ×2</option></select></label><label>筛选档位<select id="scope" disabled><option value="actual">满足所选条件</option><option value="all">所有加成档位</option></select></label><label>扫描范围<select id="horizon" disabled><option value="20000">2 万次</option><option value="65536" selected>65,536 次</option><option value="100000">10 万次</option></select></label><button id="refresh" class="primary" disabled>重新计算</button></div>
+<div id="metrics" class="metrics" hidden><div class="metric"><span>下一次野外序号 K</span><strong id="base">—</strong><small id="base-from"></small></div><div class="metric"><span>所选条件闪率</span><strong id="rate">—</strong><small id="bonus"></small></div><div class="metric"><span>距下一次满足条件的闪光</span><strong id="next">—</strong><small id="next-k"></small></div></div>
+<div id="target-result" class="target-result" hidden></div><p id="as-of" class="meta muted"></p><p id="active-note" class="callout" hidden></p><p id="buff-note" class="callout" hidden></p></section>
+<section id="map-plan" class="panel" hidden><div class="heading"><h2>地图行进预测</h2><span class="muted" id="map-label"></span></div>
+<div class="map-grid"><div class="map-stat"><span>存档当前位置</span><b id="map-current">—</b><small id="map-current-sub"></small></div><div class="map-stat"><span>下一次野外遭遇地图</span><b id="map-next">—</b><small id="map-next-sub"></small></div><div class="map-stat"><span>下一次满足条件的闪光地图</span><b id="map-hit">—</b><small id="map-hit-sub"></small></div></div>
+<div class="map-track" id="map-track"></div><p class="meta muted" id="map-note"></p></section>
+<section id="results" class="panel" hidden><div class="heading"><h2>未来闪光序号</h2><span class="muted" id="result-count"></span></div><div class="next-grid" id="next-grid"></div>
+<div class="list-wrap"><table><thead><tr><th>距现在（野外遭遇）</th><th>目标 K</th><th>最低所需闪率</th><th>所选条件</th><th>预计触发地图</th><th>候选路线</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pager" class="pager" hidden><button id="prev">上一页</button><span id="page"></span><button id="next-page">下一页</button></div></section>
+<section class="panel help"><h2>使用说明</h2><ol><li>导入最新游戏存档，选择已经解锁的普通野外章节及闪率树果条件。</li><li>查看闪光序号 K。<strong>相差 0 表示下一次普通野外遭遇；相差 N 表示先消耗 N 个野外随机序号，之后的下一次遭遇命中。</strong>这里不是总战斗次数。</li><li>输入想要的宝可梦后点击「搜索」。网站检查已经生成的本轮路线，也会反推合适的进章 K：先消耗提示的野外序号，再在游戏里重新进入推荐章节，而不是直接选择一张小地图。</li><li><strong>游戏无法暂停。接近推荐进章 K 时，可进入战斗塔或仍可挑战的神兽区域，暂时停止消耗野外 K 值。</strong>切入活动后重新导入存档，核对下一次野外 K；若尚未达到推荐值，按剩余次数继续野外战斗并重新计算。达到推荐值后切换至目标章节，并尽快导出、导入最新存档，核对实际路线与目标 K。活动结束自动返回普通冒险时，K 会继续增长。</li><li>地图行进预测的「本轮已生成」来自存档节点，前提是继续正常推进；「条件估算」使用当前昼夜与章节预设路线，不能保证下一轮地图仍相同。每次切章、团灭、特殊事件、天气或树果变化后重新导入。若切章时已有野外战斗，游戏可能回收本次 K，务必核对实际 K。</li><li>固定的是闪光判定序号，不是时间或最终成功捕获结果。预测不控制游戏、不自动进图、不使用树果、不写回存档，全部在本页内存完成。</li></ol></section>
+</main>
+<script id="road-hook" type="application/json">"roadPool:(node,ch)=>re(pe(node,ch),ch),\nroadCandidates:(node,ch,seq,prepared)=>{\n const region=i.regionOf(ch), roll=X(seq), myth=region.mythical;\n let ze,opts;\n if(node.phenom){ze=W(node,ch,roll);opts=ze.local?B(Ee(ze.id,ze.level,ch)):[{id:ze.id,p:1}];}\n else if(myth&&!node.way&&!node.event&&roll()\u003ci.MEW_CHANCE){\n   ze={id:myth.id,level:i.levelAt(ch,myth.level),myth:true};opts=[{id:ze.id,p:1}];\n }else{\n   const pool=prepared??re(pe(node,ch),ch);\n   if(!Array.isArray(pool)||!pool.length||!pool.some(x=>x.w>0))return null;\n   ze=ve(pool,roll);\n   if(node.way)opts=[{id:nt(ze.id,ze.level,true,node.dexCh??ch),p:1}];\n   else opts=B(Ee(ze.id,ze.level,ch));\n }\n const merged=new Map();\n for(const raw of opts){\n  if(!(raw.p>0))continue;\n  let id=ce(raw.id,node);\n  if(!ze.myth){id=t.FORMS?.vivillonHere?.(id,seq)??id;id=t.FORMS?.femaleHere?.(id,seq)??id;}\n  const def=r.DEX[id];\n  if(!def)continue;\n  const veiled=!ze.myth&&(!!node.veil?.some(t=>def.types.includes(t))||!!node.veilIds?.includes(id));\n  const old=merged.get(id);if(old)old.prob+=raw.p;else merged.set(id,{id,prob:raw.p,veiled,legend:!!r.isLegend(id),caught:!!r.S.dex?.[id]?.shiny});\n }\n let level=ze.level;\n const cap=!ze.myth&&!node.event?r.capFor({reg:region.key}):0;if(cap>0)level=Math.min(level,cap);\n return {level,options:[...merged.values()],phase:t.DAYTIME?.phase()?.key,weather:t.WEATHER?.current(node)??null,indoor:!!t.DAYTIME?.indoorNode(node)};\n},\n"</script><script id="road-tail" type="application/json">"// Isolated road encounter forecasts; no changes to real game or imported snapshot.\nlet road=null;\nconst roadSend=(type,req,extra={})=>host.postMessage({type,req,...extra});\nfunction roadStart(save,at){\n if(!save?.trainer||save.trainer.id==null||save.trainer.since==null)throw Error('存档缺少训练师随机种子');\n if(!Number.isFinite(save.wildN)&&(save.stats?.battles==null||!Number.isFinite(Number(save.stats.battles))))throw Error('存档缺少野外序号和战斗计数');\n const base=Number.isFinite(save.wildN)?save.wildN:Math.max(0,Math.floor(+save.stats.battles||0));\n if(!Number.isSafeInteger(base)||base\u003c0||base>Number.MAX_SAFE_INTEGER-100001)throw Error('野外序号无效');\n const raw=structuredClone(save);\n const env=makeEnv(host,'fr');\n const NativeDate=Date;\n class RoadDate extends NativeDate{constructor(...args){super(...(args.length?args:[at]));}static now(){return at}}\n env.g.Date=RoadDate;\n const ns=gameModules(env),G=ns.Game,A=ns.Adventure,L=ns.STORY;\n ns.CHANGELOG=[{title:'v0.6.35'}];\n env.store.set(ns.CONFIG.SAVE_KEY,JSON.stringify(raw));G.load();\n if(String(G.S.trainer?.id)!==String(save.trainer.id)||String(G.S.trainer?.since)!==String(save.trainer.since))throw Error('无法还原账号随机种子');\n G.setClock(at);\n const adv=G.S.adv;\n if(!adv)throw Error('存档缺少冒险章节状态');\n const unlocked=Number(adv?.unlocked??adv?.chapter??0);\n const chapters=L.CHAPTERS.map((c,i)=>({index:i,region:L.regionOf(i)?.key,local:i-L.firstChapterOf(L.regionOf(i)?.key||'kanto')+1,name:c.name||c.title||'',league:!!c.league,hasRoute:c.steps?.some(s=>s.kind==='route'&&s.wild>0)})).filter(c=>c.index\u003c=unlocked&&!c.league&&c.hasRoute);\n if(!chapters.length)throw Error('存档未读取到可预测的已解锁野外章节');\n const regions=L.REGIONS.filter(r=>r.dex).map(r=>({key:r.key,complete:G.shinyDone(r.key),rate:G.shinyRate(r.key)}));\n const snapshot=structuredClone(adv);\n road={raw,ns,G,A,L,base,at,chapters,regions,snapshot,source:Number.isFinite(save.wildN)?'wildN':'battles',current:adv?.chapter??chapters[0].index,activeBattle:adv?.battle?.kind==='wild'&&Number.isInteger(adv.battle.wk)?{k:adv.battle.wk,shiny:!!adv.battle.enemies?.some(e=>e?.shiny)}:null};\n return {base,at,chapters,regions,source:road.source,current:road.current,activeBattle:road.activeBattle,position:roadPosition(),baseRate:ns.CONFIG.SHINY_RATE};\n}\nfunction roadSelect(ch,berry){\n if(!road)throw Error('请先导入完整存档');\n const {G,L,at,ns}=road,row=road.chapters.find(x=>x.index===ch);\n if(!row)throw Error('所选章节不可用');\n // This operates only on the game copy in a fresh Worker. Configure the selected route's region.\n const adv=G.S.adv;\n if(G.S.link?.stash)G.enterRegion(row.region);\n Object.assign(adv,{chapter:ch,zone:null,event:null,tower:null,league:null,battle:null,pending:null});\n G.setClock(at);\n const dex=G.shinyRate(row.region)/ns.CONFIG.SHINY_RATE;\n const activeBuff=G.buff('shiny',at);\n const actual=G.buffMult('shiny');\n const berryMult=berry==='on'?2:berry==='off'?1:actual;\n const rate=Math.min(1,ns.CONFIG.SHINY_RATE*dex*berryMult);\n return {ch,region:row.region,rate,dex,berryMult,actual,expires:activeBuff?.until||null,phase:ns.DAYTIME?.phase()?.key};\n}\nfunction roadScan(ch,berry,scope,horizon){\n const cond=roadSelect(ch,berry),{G,ns,base}=road;\n horizon=Math.max(1000,Math.min(100000,Math.floor(horizon||100000)));\n const rate=ns.CONFIG.SHINY_RATE,limit=rate*4, rows=[],first=[null,null,null],plan=roadPlan(ch);\n for(let offset=0;offset\u003chorizon;offset++){\n  const k=base+offset,roll=G.fixedRoll('wild',k);\n  if(roll>=limit)continue;\n  const tier=roll\u003crate?1:roll\u003crate*2?2:4;\n  const eligible=roll\u003ccond.rate;\n  for(let i=0;i\u003c3;i++)if(first[i]===null&&roll\u003crate*2**i)first[i]={k,offset,tier};\n  if(scope==='all'||eligible)rows.push({k,offset,tier,roll,eligible,path:publicPath(roadPath(plan,offset))});\n }\n return {...cond,horizon,rows,first,plan:planSummary(plan)};\n}\n// Generate exactly the same eligible route nodes for both detail and target search.\nfunction roadNodes(ch){\n const {G,L,ns}=road,c=L.CHAPTERS[ch],routes=c.steps.filter(s=>s.kind==='route'),nodes=[];let entryOffset=0;\n for(let i=0;i\u003croutes.length;i++){\n  const r=routes[i];if(!(r.wild>0))continue;\n  if(r.tide&&((r.tide==='low')!==L.lowTide()))continue;\n  if((r.night||r.day)&&((ns.DAYTIME.phase().key==='night')!==!!r.night))continue;\n  const node={name:r.name,bg:r.bg,indoor:r.indoor,climate:r.climate,habitat:r.habitat,ch,lv:r.lv||L.routeBand(ch,i,routes.length),species:r.species,areas:r.areas,...(r.tides||r.tide?{tides:true}:{})};\n  if(r.veil&&!G.S.adv.gifts?.[r.veil.after]){node.veil=r.veil.types||[];node.veilIds=r.veil.ids}\n  nodes.push({name:r.name,routeIndex:i,node,wild:Math.max(0,Math.floor(r.wild)),entryOffset});entryOffset+=Math.max(0,Math.floor(r.wild));\n }\n return nodes;\n}\n// The route sequence itself is generated in story order. NPC/items do not\n// consume a wild roll. Saved actual nodes are safer than a future template.\nfunction roadPosition(){\n const a=road.snapshot,normal=!a.zone&&!a.event&&!a.tower&&!a.league&&!road.L.CHAPTERS[a.chapter]?.league;\n const valid=normal&&Array.isArray(a.nodes)&&a.nodes.length>0&&Number.isSafeInteger(a.node)&&a.node>=0&&a.node\u003c=a.nodes.length;\n return {chapter:a.chapter,name:valid?(a.nodes[a.node]?.name||null):null,index:valid?a.node:null,total:valid?a.nodes.length:null,valid,normal,active:!!a.battle,pending:!!a.pending,loops:Array.isArray(a.loops)?a.loops:[],refund:!!(a.battle?.kind==='wild'&&Number.isInteger(a.battle.wk)&&a.battle.wk+1===road.base)};\n}\nfunction roadTemplate(ch){\n return roadNodes(ch).flatMap(r=>Array.from({length:r.wild},(_,i)=>({name:r.name,routeIndex:r.routeIndex,node:r.node,entryOffset:r.entryOffset+i})));\n}\nfunction roadPlan(ch){\n const pos=roadPosition(),a=road.snapshot,template=roadTemplate(ch);\n if(ch!==pos.chapter||!pos.valid)return {ch,kind:'template',prefix:[],template,repeat:template.length>0,reason:ch!==pos.chapter?'alternate':'missing'};\n const prefix=[];let uncertain=road.source!=='wildN',risk=uncertain;\n for(let i=pos.index+(pos.active?1:0);i\u003ca.nodes.length;i++){\n  const n=a.nodes[i];if(n?.type!=='wild')continue;\n  // A living roamer or live Mega raid may replace the normal wild draw.\n  if(n.roamer||n.megaRaid)uncertain=risk=true;\n  prefix.push({name:n.name||'未知地图',node:n,nodeIndex:i,confidence:uncertain?'estimate':'saved',special:!!(n.phenom||n.roamer||n.megaRaid||n.special||n.way)});\n }\n const loops=pos.loops.filter(x=>{if(Number.isInteger(x))return x>=0&&x\u003c=a.unlocked;return typeof x==='string'&&x.startsWith('L')&&road.L.CHAPTERS.some((c,i)=>i\u003c=a.unlocked&&c.league&&(c.reg||'kanto')===(x.slice(2)||'kanto'))});\n // Do not extrapolate a single chapter when the saved loop settings lead elsewhere.\n const repeat=template.length>0&&loops.length===1&&loops[0]===ch;\n return {ch,kind:'saved',prefix,template,repeat,risk,reason:repeat?'single-loop':'chapter-transition'};\n}\nfunction roadPath(plan,offset){\n if(!Number.isSafeInteger(offset)||offset\u003c0)return null;\n if(plan.kind==='saved'&&offset\u003cplan.prefix.length)return {...plan.prefix[offset],offset,cycle:0};\n if(!plan.repeat||!plan.template.length)return null;\n const rest=offset-plan.prefix.length;\n const slot=plan.template[rest%plan.template.length];\n return {...slot,offset,confidence:'estimate',cycle:Math.floor(rest/plan.template.length)+(plan.kind==='saved'?1:0)};\n}\nfunction publicPath(p){return p?{name:p.name,confidence:p.confidence,nodeIndex:p.nodeIndex,entryOffset:p.entryOffset,cycle:p.cycle,special:!!p.special}:null}\nfunction planSummary(p){\n const limit=p.kind==='saved'?p.prefix.length:p.template.length;\n const groups=[];\n for(let i=0;i\u003climit;i++){\n  const slot=roadPath(p,i);if(!slot)continue;\n  const last=groups.at(-1);\n  if(last&&last.name===slot.name&&last.confidence===slot.confidence&&last.special===!!slot.special)last.last=i;\n  else groups.push({name:slot.name,first:i,last:i,confidence:slot.confidence,special:!!slot.special});\n }\n return {kind:p.kind,reason:p.reason,repeat:p.repeat,risk:!!p.risk,remaining:p.kind==='saved'?p.prefix.length:null,cycleLength:p.template.length,groups,next:publicPath(roadPath(p,0))};\n}\nfunction entryPlan(k,entryOffset){\n if(!Number.isInteger(entryOffset)||entryOffset\u003c0||k-entryOffset\u003croad.base)return null;\n const entryK=k-entryOffset;\n return {entryK,entryDelay:entryK-road.base,routeDelay:entryOffset};\n}\nfunction roadDetail(ch,berry,k){\n const cond=roadSelect(ch,berry),{A,G,base}=road;\n if(!Number.isSafeInteger(k)||k\u003cbase||k>=base+100000)throw Error('无效的预测序号');\n const rows=[],roll=G.fixedRoll('wild',k),plan=roadPlan(ch),path=roadPath(plan,k-base);\n for(const {name,routeIndex,node,entryOffset} of roadNodes(ch)){\n  try{const result=A.roadCandidates(node,ch,k);if(result?.options?.length)rows.push({name,routeIndex,entry:entryPlan(k,entryOffset),...result});else rows.push({name,routeIndex,error:'未解析到普通野外池'})}\n  catch(e){rows.push({name,routeIndex,error:'遭遇池条件无法复核：'+String(e.message||e).slice(0,100)})}\n }\n // When the exact saved node is known, use its real encounter flags (including phenomena).\n if(path?.confidence==='saved'){\n  try{\n   const actual=A.roadCandidates(path.node,ch,k);\n   if(actual?.options?.length){\n    const i=rows.findIndex(r=>r.name===path.name);\n    const value={name:path.name,routeIndex:i>=0?rows[i].routeIndex:null,aligned:'saved',special:!!path.special,entry:i>=0?rows[i].entry:null,...actual};\n    if(i>=0){if(path.special)rows.unshift(value);else rows.splice(i,1,value)}else rows.unshift(value);\n   }\n  }catch(e){rows.unshift({name:path.name,aligned:'saved',error:'实际地图候选无法复核'})}\n }else if(path){const r=rows.find(r=>r.name===path.name);if(r)r.aligned='estimate';}\n return {...cond,k,roll,eligible:roll\u003ccond.rate,rows,path:publicPath(path)};\n}\nfunction roadSearch(id,berry,horizon,hints,current,req){\n if(!road)throw Error('请先导入完整存档');\n if(!Number.isSafeInteger(id)||id\u003c=0)throw Error('请选择有效的宝可梦');\n const {G,A,ns,base,chapters}=road;\n horizon=Math.max(1000,Math.min(100000,Math.floor(horizon||100000)));\n const hits=[],rate=ns.CONFIG.SHINY_RATE;\n for(let i=0;i\u003chorizon;i++){const k=base+i,roll=G.fixedRoll('wild',k);if(roll\u003crate*4)hits.push({k,offset:i,roll});}\n const preferred=new Set(Array.isArray(hints)?hints:[]),order=[...chapters].sort((a,b)=>Number(preferred.has(b.index))-Number(preferred.has(a.index))||Number(b.index===current)-Number(a.index===current)||a.index-b.index);\n let best=null,errors=0,checked=0;\n function offer(c,cond,hit,local){\n  const candidate={...hit,...local,ch:c.index,region:c.region,rate:cond.rate,id};\n  const priority=x=>x.strategy==='saved'?2:x.strategy==='continue'?1:0;\n  if(!best||candidate.offset\u003cbest.offset||(candidate.offset===best.offset&&(priority(candidate)>priority(best)||(priority(candidate)===priority(best)&&(candidate.prob>best.prob||(candidate.prob===best.prob&&candidate.ch===current&&best.ch!==current))))))best=candidate;\n }\n for(const c of order){\n  const cond=roadSelect(c.index,berry),routes=[],plan=roadPlan(c.index);\n  for(const r of roadNodes(c.index)){\n   try{routes.push({...r,pool:A.roadPool(r.node,c.index)});}\n   catch(e){errors++;}\n  }\n  for(const hit of hits){\n   if(best&&hit.offset>best.offset)break;\n   if(hit.roll>=cond.rate)continue;\n   // If continuing the actual chapter is viable, verify the slot, not just its route name.\n   if(plan.kind==='saved'){\n    const path=roadPath(plan,hit.offset);\n    if(path&&!path.node.roamer&&!path.node.megaRaid){\n     try{const data=A.roadCandidates(path.node,c.index,hit.k);const m=data?.options?.find(x=>x.id===id&&!x.veiled&&x.prob>0);\n      if(m)offer(c,cond,hit,{name:path.name,routeIndex:path.routeIndex,prob:m.prob,level:data.level,strategy:path.confidence==='saved'?'saved':'continue',path:publicPath(path)});\n     }catch(e){errors++;}\n    }\n   }\n   // An arbitrary route is not directly selectable. Calculate when to restart\n   // this chapter so its first ordinary wild slots lead to the target K.\n   for(const {name,routeIndex,node,pool,entryOffset} of routes){\n    const entry=entryPlan(hit.k,entryOffset);if(!entry)continue;\n    try{\n     const data=A.roadCandidates(node,c.index,hit.k,pool);\n     const m=data?.options?.find(x=>x.id===id&&!x.veiled&&x.prob>0);\n     if(m)offer(c,cond,hit,{name,routeIndex,prob:m.prob,level:data.level,strategy:'entry',...entry});\n    }catch(e){errors++;}\n   }\n   if(best&&best.offset===hit.offset)break;\n  }\n  checked++;\n  if(checked%5===0||checked===order.length)roadSend('road-progress',req,{checked,total:order.length});\n }\n return {id,best,checked,errors,horizon};\n}\nhost.onmessage=e=>{\n const d=e.data,req=d?.req;\n try{\n  if(d.type==='road-init')roadSend('road-catalog',req,roadStart(d.save,d.at));\n  else if(d.type==='road-scan')roadSend('road-results',req,roadScan(d.chapter,d.berry,d.scope,d.horizon));\n  else if(d.type==='road-detail')roadSend('road-detail',req,roadDetail(d.chapter,d.berry,d.k));\n  else if(d.type==='road-search')roadSend('road-search-result',req,roadSearch(d.id,d.berry,d.horizon,d.hints,d.chapter,req));\n }catch(err){roadSend('road-error',req,{message:String(err?.message||err)})}\n};\n"</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),parentDoc=parent.document,read=(id,doc=document)=>JSON.parse(doc.getElementById(id).textContent);
+const facts=parent.__pcGuideFacts||(parent.__pcGuideFacts=read('guide-facts',parentDoc)),art=parent.__pcGuideSprites||(parent.__pcGuideSprites=read('guide-sprites',parentDoc));
+const byId=new Map(facts.rows.map(x=>[x.id,x])),names=Object.fromEntries(facts.regions.map(x=>[x.key,x.name]));
+const chapterNames=new Map(),places=new Map();
+for(const r of facts.rows)for(const w of r.windows||[]){if(w.chapterName)chapterNames.set(w.chapter-1,w.chapterName);if(w.locationZh)places.set(w.location,w.locationZh)}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const count=n=>Number(n).toLocaleString('zh-CN'),date=n=>new Date(n).toLocaleString('zh-CN',{hour12:false}),rateText=p=>'1 / '+count(Math.round(1/p)),gap=n=>n===0?'下一次':count(n)+' 次后';
+const phases={morning:'早晨',day:'白天',night:'夜晚'},weather={clear:'晴朗',rain:'下雨',storm:'雷暴',snow:'下雪',blizzard:'暴风雪',sun:'大晴天',sunny:'大晴天',fog:'雾',sandstorm:'沙暴',ash:'火山灰',volcanic:'火山灰'};
+let worker=null,url=null,seq=0,waiters=new Map(),token=0,save=null,catalog=null,result=null,page=1,selected=null,detailToken=0,targetHit=null,modal=null,searching=false,initializing=false,guideRequest=null,guideRunning=false,targetDexId=null;
+const ids=['chapter','berry','scope','horizon','refresh','target-input','target-search'];
+const targetRows=facts.rows.filter(r=>r.nameZh);
+$('target-options').innerHTML=targetRows.map(r=>'<option value="'+esc(r.nameZh)+'" label="#'+esc(r.no||r.num)+' '+esc(r.nameEn||'')+'"></option>').join('');
+function disabled(v){for(const id of ids)$(id).disabled=v}
+function stop(){if(worker)worker.terminate();worker=null;if(url)URL.revokeObjectURL(url);url=null;for(const cb of waiters.values()){clearTimeout(cb.t);cb.reject(Error('计算已更新'))}waiters.clear()}
+function startWorker(){
+ stop();
+ const orig=parent.__pcReadEngine('legend-capture-worker'),marker='Rs.Adventure={ensure:U,';
+ if(orig.split(marker).length!==2)throw Error('本地规则结构变化，需要更新路闪适配');
+ const src=orig.replace(marker,()=>marker.replace('ensure:',read('road-hook')+'ensure:'))+'\n'+read('road-tail');
+ url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));const w=new Worker(url);worker=w;
+ w.onmessage=e=>{if(worker!==w)return;const m=e.data,cb=waiters.get(m.req);if(!cb)return;if(m.type==='road-progress'){cb.progress?.(m);return;}clearTimeout(cb.t);waiters.delete(m.req);m.type==='road-error'?cb.reject(Error(m.message)):cb.resolve(m)};
+ w.onerror=e=>{if(worker===w){stop();$('status').textContent='本地计算引擎未能启动，请重新导入存档。'}};
+}
+function invoke(type,payload,progress){return new Promise((resolve,reject)=>{if(!worker){reject(Error('本地计算引擎尚未准备'));return}const req=++seq,t=setTimeout(()=>{waiters.delete(req);reject(Error('本地计算超时，请重新导入'))},type==='road-search'?120000:30000);waiters.set(req,{resolve,reject,t,progress});worker.postMessage({type,req,...payload})})}
+function chapterLabel(c){return (names[c.region]||c.region)+' · 第'+String(c.local).padStart(2,'0')+'章 · '+(chapterNames.get(c.index)||c.name||'野外路线')}
+function fillChapters(preferred){$('chapter').innerHTML=catalog.chapters.map(c=>'<option value="'+c.index+'">'+esc(chapterLabel(c))+'</option>').join('');$('chapter').value=String(catalog.chapters.some(x=>x.index===preferred)?preferred:catalog.chapters.some(x=>x.index===catalog.current)?catalog.current:catalog.chapters[0].index)}
+function options(){return {chapter:Number($('chapter').value),berry:$('berry').value,scope:$('scope').value,horizon:Number($('horizon').value)}}
+const place=n=>places.get(n)||n||'—';
+function pathKind(p){return p?.confidence==='saved'?'本轮已生成':p?.confidence==='estimate'?'条件估算':'未确定'}
+function pathBadge(p){return p?'<span class="chip route-badge '+(p.confidence==='saved'?'good':'tier2')+'">'+pathKind(p)+'</span>':'<span class="muted">未确定</span>'}
+function renderMap(n){
+ const p=result.plan,pos=catalog.position,chapter=catalog.chapters.find(c=>c.index===pos?.chapter);
+ $('map-plan').hidden=false;
+ $('map-current').textContent=pos?.name?place(pos.name):pos?.normal?'未读取到地点':'特殊活动中';
+ $('map-current-sub').textContent=chapter?chapterLabel(chapter)+(pos.active?' · 战斗中':''):'请在普通冒险中导入最新存档';
+ $('map-label').textContent=p.kind==='saved'?'按存档当前进度':'假设从所选章节起点出发';
+ $('map-next').textContent=p.next?place(p.next.name):'未确定';
+ $('map-next-sub').textContent=p.next?pathKind(p.next)+' · K = '+count(catalog.base):'本轮结束或尚未生成路线';
+ const hit=n?result.rows.find(r=>r.k===n.k):null;
+ $('map-hit').textContent=hit?.path?place(hit.path.name):'未确定';
+ $('map-hit-sub').textContent=hit?.path?(pathKind(hit.path)+' · K = '+count(hit.k)):(n?'K = '+count(n.k)+' · 超出可核对路线':'扫描范围内暂无闪光');
+ const target=targetHit?.name;
+ $('map-track').innerHTML=p.groups.map(g=>'<div class="map-stop '+g.confidence+(target===g.name?' focused':'')+'"><strong>'+esc(place(g.name))+'</strong><small>'+esc(g.first===g.last?gap(g.first):count(g.first)+' – '+count(g.last)+' 次后')+'</small><small>K '+count(catalog.base+g.first)+(g.last!==g.first?' – '+count(catalog.base+g.last):'')+(g.special?' · 特殊节点':'')+'</small></div>').join('')||'<p class="muted">没有可读取的本轮野外节点。</p>';
+ $('map-note').textContent=p.kind==='saved'?'本轮剩余 '+count(p.remaining)+' 个预计消耗 K 的野外节点。'+(p.repeat?'存档已设置仅循环本章，之后按每轮约 '+count(p.cycleLength)+' 次的路线模板估算。':'本轮结束可能切至其他章节，后续地图不作确定判断。')+(p.risk?' 本轮存在可能替换普通遭遇的节点或旧存档计数，后续地图仅作估算。':'')+(pos.pending?' 当前有待处理事件，需先完成。':''):'所选章节未使用本轮实际地图，以下按从本章起点开始、保持单章循环估算每轮 '+count(p.cycleLength)+' 次野外遭遇；切章后以新存档为准。';
+}
+function render(){
+ $('metrics').hidden=false;$('results').hidden=false;
+ $('base').textContent=count(catalog.base);$('base-from').textContent=catalog.source==='wildN'?'读取存档 wildN':'按旧存档战斗数初始化';
+ $('rate').textContent=rateText(result.rate);$('bonus').textContent='地区图鉴 ×'+result.dex+' · 闪率树果 ×'+result.berryMult;
+ const i=result.rate>=catalog.baseRate*4?2:result.rate>=catalog.baseRate*2?1:0,n=result.first[i];
+ $('next').textContent=n?gap(n.offset):'范围内暂无';$('next-k').textContent=n?'K = '+count(n.k):'扩大扫描范围再试';
+ $('as-of').textContent='计算条件时间（本地）：'+date(catalog.at)+' · '+(phases[result.phase]||result.phase||'当前时段')+' · 章节条件发生变化后需重算';
+ const b=catalog.activeBattle;$('active-note').hidden=!b;
+ if(b)$('active-note').textContent='导入时已有野外战斗（K = '+count(b.k)+'）'+(b.shiny?'，该场已出现异色':'')+'。当前序号已消耗；提前切换章节可能回收该 K，需重新导入确认。';
+ $('buff-note').hidden=result.berryMult===1;
+ if(result.berryMult>1)$('buff-note').textContent=$('berry').value==='auto'?'星桃果当前有效'+(result.expires?'至 '+date(result.expires):'')+'；命中时仍有加成才成立。':'此结果假设命中时星桃果仍有效，仅计算假设，不消耗树果。';
+ $('next-grid').innerHTML=result.first.map((n,i)=>'<div class="next-item"><span>'+['无加成 ×1','至少 ×2','至少 ×4'][i]+' · '+rateText(catalog.baseRate*2**i)+'</span><b>'+(n?esc(gap(n.offset)):'范围内暂无')+'</b><small>'+(n?'K = '+count(n.k):'—')+'</small></div>').join('');
+ $('result-count').textContent='扫描 '+count(result.horizon)+' 次 · '+count(result.rows.length)+' 个候选';
+ renderMap(n);renderPage();
+}
+function renderPage(){
+ const total=Math.max(1,Math.ceil(result.rows.length/20));page=Math.min(total,Math.max(1,page));
+ $('rows').innerHTML=result.rows.slice((page-1)*20,page*20).map(r=>'<tr'+(r.k===selected?' class="selected"':'')+'><td><strong>'+esc(gap(r.offset))+'</strong></td><td>'+count(r.k)+'</td><td><span class="chip tier'+r.tier+'">×'+r.tier+' · '+rateText(catalog.baseRate*r.tier)+'</span></td><td>'+(r.eligible?'<span class="chip good">符合</span>':'<span class="muted">需要更高加成</span>')+'</td><td class="path-mini">'+(r.path?'<span class="path-heading">'+esc(place(r.path.name))+'</span>'+pathBadge(r.path):'<span class="muted">跨轮未确定</span>')+(targetHit?.k===r.k&&targetHit.strategy==='entry'?'<span class="chip tier2 route-badge">进章计划 · '+esc(place(targetHit.name))+'</span>':'')+'</td><td><button data-k="'+r.k+'" aria-pressed="'+(r.k===selected)+'">查看候选</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">在所选范围内没有满足条件的闪光序号。</td></tr>';
+ $('pager').hidden=total===1;$('page').textContent=page+' / '+total+' 页';$('prev').disabled=page<=1;$('next-page').disabled=page>=total;
+}
+function monCard(m,level,highlight=false){
+ const row=byId.get(m.id),label=row?.nameZh||'No. '+m.id,sprite=art[m.id]?.s;
+ return '<div class="candidate'+(highlight?' target-mon':'')+'">'+(sprite?'<img loading="lazy" decoding="async" src="'+esc(sprite)+'" alt="'+esc(label)+'（异色）">':'<span class="no-art">暂无异色立绘</span>')+'<b>'+esc(label)+' '+(m.legend?'':'✦')+'</b><span class="muted">Lv.'+level+'</span><strong>'+Math.round(m.prob*10000)/100+'%</strong><span class="chip '+(!m.caught&&!m.veiled?'good':'')+'">'+(m.veiled?'任务条件限制':highlight?'目标精灵':m.caught?'异色已收录':'异色未收录')+'</span></div>';
+}
+// The hub expands its child iframe to the full page height. Mount the modal in
+// the top document, not inside the iframe, so the viewport sizing is real.
+function ensureModal(){
+ if(modal)return modal;
+ const host=parentDoc.createElement('div');host.id='road-candidate-modal-host';
+ const root=host.attachShadow({mode:'open'}),style=parentDoc.createElement('style');
+ style.textContent=document.querySelector('style').textContent.replace(/:root\[data-theme=dark\]/g,':host([data-theme=dark])').replace(/:root/g,':host')+`
+ :host{font:14px/1.5 Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+ dialog{box-sizing:border-box;width:min(880px,calc(100vw - 32px));max-width:none;max-height:min(760px,82vh);max-height:min(760px,82dvh);padding:0;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);font:inherit;margin:auto;overflow:hidden;box-shadow:0 20px 75px #0005}
+ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(13,20,17,.64)}
+ .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line);flex:none}
+ .modal-head h2{font-size:21px;margin:0 0 3px}.modal-head p{margin:0}.close{width:36px;height:36px;min-height:36px;padding:0;font-size:24px;line-height:1;flex:none}
+ .modal-body{padding:14px 20px 20px;overflow:auto;overscroll-behavior:contain;min-height:0}
+ .modal-note{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.65}
+ .routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+ .route{padding:12px;min-width:0}.route-head{margin-bottom:8px}.route h3{font-size:14px}
+ .candidates{display:flex;flex-wrap:wrap;gap:7px}.candidate{width:112px;max-width:100%;padding:8px 5px}.candidate img,.no-art{width:68px;height:68px}.target-mon{border-color:var(--green-line);background:var(--green-bg)}
+ .modal-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 20px;gap:8px;flex:none}
+ .modal-foot button{min-height:35px;padding:6px 9px}.modal-foot span{font-size:12px;color:var(--muted)}
+ @media(max-width:580px){dialog{width:calc(100vw - 20px);max-height:88dvh}.modal-head,.modal-body,.modal-foot{padding-left:12px;padding-right:12px}.routes{grid-template-columns:1fr}.modal-head h2{font-size:18px}.candidate{width:104px}.modal-foot button{font-size:12px}}
+ `;
+ root.append(style);
+ const dialog=parentDoc.createElement('dialog');
+ dialog.setAttribute('aria-labelledby','road-modal-title');dialog.innerHTML='<div class="modal-head"><div><h2 id="road-modal-title">候选路线</h2><p class="muted" id="road-modal-status" aria-live="polite"></p></div><button class="close" aria-label="关闭候选路线" autofocus>×</button></div><div class="modal-body"><p class="modal-note"></p><div class="routes" aria-live="polite"></div></div><div class="modal-foot"><button id="modal-prev">上一条序号</button><span id="modal-position"></span><button id="modal-next">下一条序号</button></div>';
+ root.append(dialog);parentDoc.body.append(host);
+ const q=s=>dialog.querySelector(s);modal={host,dialog,title:q('h2'),status:q('#road-modal-status'),note:q('.modal-note'),routes:q('.routes'),body:q('.modal-body'),prev:q('#modal-prev'),next:q('#modal-next'),position:q('#modal-position')};
+ q('.close').onclick=()=>closeModal();
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
+ dialog.addEventListener('close',()=>{if(!dialog.open)detailToken++});
+ modal.prev.onclick=()=>stepModal(-1);modal.next.onclick=()=>stepModal(1);
+ return modal;
+}
+function closeModal(restore=true){
+ detailToken++;
+ if(!modal?.dialog.open)return;
+ modal.dialog.close();
+ if(restore){const button=$('rows').querySelector('button[data-k="'+selected+'"]');button?.focus({preventScroll:true})}
+}
+function stepModal(dir){
+ if(!result)return;const i=result.rows.findIndex(r=>r.k===selected),next=result.rows[i+dir];
+ if(next){page=Math.floor((i+dir)/20)+1;detail(next.k)}
+}
+function updateModalPosition(m,k){
+ const i=result.rows.findIndex(r=>r.k===k);m.prev.disabled=i<=0;m.next.disabled=i>=result.rows.length-1;m.position.textContent=(i+1)+' / '+count(result.rows.length)+' 条';
+}
+async function detail(k){
+ if(searching||!result||!result.rows.some(r=>r.k===k))return;
+ selected=k;renderPage();const m=ensureModal(),mine=++detailToken,run=token;
+ m.host.setAttribute('data-theme',parentDoc.documentElement.getAttribute('data-theme')||'light');
+ m.title.textContent='K = '+count(k)+' · 候选路线';m.status.textContent='计算中…';m.note.textContent='';m.routes.innerHTML='';m.body.scrollTop=0;
+ updateModalPosition(m,k);if(!m.dialog.open)m.dialog.showModal();
+ try{const data=await invoke('road-detail',{...options(),k});if(run!==token||mine!==detailToken||!m.dialog.open)return;
+  m.status.textContent=chapterLabel(catalog.chapters.find(c=>c.index===data.ch));
+  const chosen=targetHit?.k===k&&targetHit?.ch===data.ch?targetHit:null,target=chosen?.id??null;
+  m.note.textContent=(data.eligible?'该序号符合所选闪率。':'该序号需要更高闪率才会出现异色。')+' '+(data.path?'按当前地图推演：'+place(data.path.name)+'（'+pathKind(data.path)+'）。':'现有存档不能确定触发时的实际地图。')+' 其余路线是不同进章时机下的候选，百分比不是捕获概率。'+(chosen?.strategy==='entry'?' 搜索方案：推荐进章 K = '+count(chosen.entryK)+'。接近时可进入战斗塔或神兽战斗暂时保持 K，重新导入确认后进入本章。预计从起点消耗 '+count(chosen.routeDelay)+' 个野外序号后，下一次在 '+place(chosen.name)+' 触发；切章后尽快重新导入核对。':'');
+  const preferred=r=>Number(!!(chosen&&r.name===chosen.name&&r.options?.some(x=>x.id===target&&!x.veiled)))*3+Number(!!r.aligned)*2;
+  const rows=[...data.rows].sort((a,b)=>preferred(b)-preferred(a));
+  m.routes.innerHTML=rows.map(r=>{
+   const planned=chosen?.strategy==='entry'&&r.name===chosen.name&&r.options?.some(x=>x.id===target&&!x.veiled);
+   const tag=planned?'<span class="chip tier2 route-badge">进章方案目标</span>':r.aligned?'<span class="chip '+(r.aligned==='saved'?'good':'tier2')+' route-badge">'+(r.aligned==='saved'?'本轮实际节点':'条件估算地图')+'</span>':'';
+   const entry=r.entry?'<p class="entry-note">若从本章起点：K = '+count(r.entry.entryK)+' 时进章，'+count(r.entry.routeDelay)+' 个 K 后遇敌（估算）</p>':'';
+   return '<section class="route'+(r.aligned?' aligned-route':'')+(planned?' entry-route':'')+'"><div class="route-head"><div><h3>'+esc(place(r.name))+'</h3>'+tag+'</div><span class="right">'+esc(r.indoor?'室内':[phases[r.phase]||r.phase,weather[r.weather]||r.weather||'无特殊天气'].filter(Boolean).join(' · '))+'</span></div>'+entry+(r.error?'<p class="muted">'+esc(r.error)+'</p>':'<div class="candidates">'+r.options.map(o=>monCard(o,r.level,o.id===target&&!o.veiled)).join('')+'</div>')+'</section>';
+  }).join('')||'<p class="empty">此章节在当前昼夜或潮汐条件下没有普通野外路线。</p>';
+ }catch(e){if(run===token&&mine===detailToken&&m.dialog.open){m.status.textContent='计算失败';m.routes.textContent=e.message}}
+}
+function clearTarget(){targetHit=null;targetDexId=null;$('target-dex').hidden=true;$('target-result').hidden=true;$('target-result').innerHTML='';$('target-note').hidden=true;$('target-note').textContent=''}
+function searchMessage(s){$('target-note').textContent=s;$('target-note').hidden=!s}
+function findTarget(value){
+ const q=value.trim().toLocaleLowerCase();
+ if(!q)return null;
+ const numeral=q.match(/^#?0*(\d+)$/);
+ if(numeral){const n=Number(numeral[1]);return byId.get(n)||targetRows.find(r=>r.num===n)||null}
+ return targetRows.find(r=>r.nameZh===value.trim())||targetRows.find(r=>String(r.nameEn||'').toLocaleLowerCase()===q)||null;
+}
+function showTarget(hit,row,errors){
+ targetHit=hit;const c=catalog.chapters.find(c=>c.index===hit.ch),sprite=art[row.id]?.s;
+ const strategy=hit.strategy==='saved'?'本轮路线已对齐':hit.strategy==='continue'?'继续本章循环（条件估算）':'进章时机方案（条件估算）';
+ const plan=hit.strategy==='entry'?'<div class="target-plan"><strong>第 1 步</strong>　推荐进章 K = <strong>'+count(hit.entryK)+'</strong>（'+(hit.entryDelay===0?'当前序号已符合':'还差 '+count(hit.entryDelay)+' 次')+'）。接近时可进入战斗塔或仍可挑战的神兽区域，暂时保持 K 值。<br><strong>第 2 步</strong>　重新导入存档核对 K，达到推荐值后切换至目标章节。<br><strong>第 3 步</strong>　切章后尽快重新导入核对路线；从章节起点预计先消耗 <strong>'+count(hit.routeDelay)+'</strong> 个野外 K，下次在 '+esc(place(hit.name))+' 触发。<br><span class="muted">切换活动可能回收未结算的1个野外 K；战斗塔结束或神兽捕获后自动回到普通冒险，K 会继续增长。特殊事件或地图重新生成也可能改变计数，以最新存档为准。</span></div>':'<div class="target-plan"><strong>'+esc(strategy)+'</strong> · 保持当前章节和路线，不要提前切章。'+(hit.strategy==='continue'?'每轮重新生成可能改变地图，请在目标 K 前重新导入。':'本轮按存档节点推算，仍需保证正常推进及闪率条件。')+'</div>';
+ $('target-result').innerHTML=(sprite?'<img src="'+esc(sprite)+'" alt="'+esc(row.nameZh)+'（异色）">':'')+'<div class="target-info"><b>'+esc(row.nameZh)+' ✦ · '+esc(gap(hit.offset))+'</b><div class="target-route">'+esc(chapterLabel(c))+' · '+esc(place(hit.name))+'</div><span class="muted">目标 K = '+count(hit.k)+' · 候选概率 '+Math.round(hit.prob*10000)/100+'%（非捕获率）'+(errors?' · 部分路线未能复核':'')+'</span>'+plan+'</div><button id="target-detail">查看候选</button>';
+ $('target-result').hidden=false;$('target-detail').onclick=()=>detail(hit.k);
+ renderPage();
+ const i=result.rate>=catalog.baseRate*4?2:result.rate>=catalog.baseRate*2?1:0;renderMap(result.first[i]);
+}
+async function searchTarget(exactId){
+ if(!catalog||searching||initializing)return;
+ const row=Number.isSafeInteger(exactId)?byId.get(exactId):findTarget($('target-input').value);if(!row){searchMessage('请输入完整的宝可梦名称或图鉴编号，并从建议中选择。');return}
+ closeModal(false);clearTarget();$('target-input').value=row.nameZh;targetDexId=row.id;$('target-dex').hidden=false;const my=++token;searching=true;disabled(true);
+ searchMessage('正在查找 '+row.nameZh+' 的最早异色候选…');
+ try{
+  const hints=[...new Set((row.windows||[]).map(w=>w.chapter-1))];
+  const data=await invoke('road-search',{...options(),id:row.id,hints},m=>{if(my===token)searchMessage('正在查找 '+row.nameZh+' · 已检查 '+m.checked+' / '+m.total+' 个章节')});
+  if(my!==token)return;
+  if(!data.best){const wild=(row.windows||[]).some(w=>w.sourceKind==='wild');searchMessage('在当前昼夜、天气、闪率及扫描范围内，'+(data.errors?'已成功复核的路线中':'已解锁普通野外路线中')+'未找到 '+row.nameZh+' 的异色候选。'+(wild?'可扩大扫描范围、更改闪率条件或在游戏条件变化后重新导入。':'图鉴没有记录其普通野外遭遇来源，可能需通过进化、培育、任务或其他方式获得；请查看图鉴。'));return}
+  const hit=data.best;$('chapter').value=String(hit.ch);await scan(my,hit.k);
+  if(my!==token)return;
+  showTarget(hit,row,data.errors);searchMessage(hit.strategy==='saved'?'找到本轮实际路线可对齐的目标，已选择章节与结果页。':'已选择目标章节、序号，并给出路线时机方案；请按条件估算操作，进章后重新核对。');
+ }catch(e){if(my===token)searchMessage('目标搜索失败：'+e.message)}
+ finally{if(my===token){searching=false;disabled(false);drainGuide()}}
+}
+async function scan(my=++token,wanted=null){
+ if(!catalog)return;
+ closeModal(false);$('status').textContent='扫描固定序号…';$('results').hidden=true;$('metrics').hidden=true;$('map-plan').hidden=true;selected=null;result=null;
+ try{const r=await invoke('road-scan',options());if(my!==token)return;result=r;page=1;
+  const hit=wanted==null?null:r.rows.find(x=>x.k===wanted&&x.eligible);
+  if(wanted!=null&&!hit)throw Error('目标序号与所选章节闪率不一致，请重新搜索');
+  if(hit){selected=hit.k;page=Math.floor(r.rows.indexOf(hit)/20)+1}
+  render();$('status').textContent='推演完成 · 基于当前存档';return r.rows.length+' 个候选序号';
+ }catch(e){if(my===token)$('status').textContent='预测失败：'+e.message;throw e}
+}
+async function initialize(raw,preferred){
+ const my=++token;closeModal(false);clearTarget();searching=false;initializing=true;catalog=null;result=null;disabled(true);$('metrics').hidden=true;$('results').hidden=true;$('map-plan').hidden=true;$('status').textContent='读取本地规则与存档…';
+ try{startWorker();const data=await invoke('road-init',{save:raw,at:Date.now()});if(my!==token)return;
+  catalog=data;fillChapters(preferred);const value=await scan(my);if(my===token)disabled(false);return value;
+ }catch(e){if(my===token){disabled(true);$('refresh').disabled=!save;$('status').textContent='预测失败：'+e.message}throw e}
+ finally{if(my===token){initializing=false;drainGuide()}}
+}
+// Collection cards pass the exact species ID, not a name or family substitute.
+async function drainGuide(){
+ if(guideRequest===null||guideRunning||searching||initializing)return;
+ if(!catalog){const row=byId.get(guideRequest);if(row)$('target-input').value=row.nameZh;searchMessage('请先导入有效的新存档，将自动查询该精灵。');return}
+ const id=guideRequest;guideRequest=null;guideRunning=true;
+ try{await searchTarget(id)}finally{guideRunning=false;if(guideRequest!==null)drainGuide()}
+}
+window.guideOpen=id=>{id=Number(id);if(!Number.isSafeInteger(id)||!byId.has(id))return;guideRequest=id;return drainGuide()};
+$('target-dex').onclick=()=>{if(targetDexId!==null)parent.__pcOpenGuide('pokedex',targetDexId)};
+window.hubImport=async raw=>{save=raw;return await initialize(raw,Number(raw?.adv?.chapter))};
+$('refresh').onclick=()=>{if(save)initialize(save,Number($('chapter').value)).catch(()=>{})};
+for(const id of ['chapter','berry','scope','horizon'])$(id).onchange=()=>{clearTarget();scan().catch(()=>{})};
+$('target-search').onclick=searchTarget;
+$('target-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();searchTarget()}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)detail(Number(b.dataset.k))});
+$('prev').onclick=()=>{page--;renderPage()};$('next-page').onclick=()=>{page++;renderPage()};
+addEventListener('pagehide',()=>{closeModal(false);modal?.host.remove();stop()});
+</script></body></html>

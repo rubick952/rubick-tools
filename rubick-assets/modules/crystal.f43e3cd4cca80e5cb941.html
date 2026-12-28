@@ -1,0 +1,854 @@
+<!doctype html><html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>晶洞宝石预测</title>
+<style>
+:root{color-scheme:light;--card:#fffefa;--ink:#200938;--muted:#695c77;--line:#d8cde3;--soft:#f2ecf7;--input:#f9f6fc;--accent:#4b286a;--gold:#94620e;--good:#287957;--warn:#a84b33}
+:root[data-theme=dark]{color-scheme:dark;--card:#1c1c1c;--ink:#e1e1e1;--muted:#b1b1b1;--line:#383838;--soft:#282828;--input:#151515;--accent:#666666;--gold:#d7bb86;--good:#9ac7aa;--warn:#e9a3a0}
+*{box-sizing:border-box}body{background:transparent;color:var(--ink);font:14px/1.55 Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{cursor:default;opacity:.45}[hidden]{display:none!important}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.muted{color:var(--muted);font-size:12px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.section-head h2{font-size:17px;font-weight:800}.state{color:var(--muted);font-size:13px}.good{color:var(--good)}.gold{color:var(--gold)}.warn{color:var(--warn)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.crystal{background:var(--input);border:1px solid var(--line);border-radius:12px;text-align:left;padding:12px;display:grid;gap:5px;min-width:0}.crystal:hover{background:var(--soft)}.crystal[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--soft)}.tier-title{display:flex;gap:5px;align-items:center;font-weight:750;font-size:13px}.tier-dot{height:9px;width:9px;border-radius:2px;transform:rotate(45deg);display:inline-block;flex:none;background:var(--c)}.crystal small{font-size:11px;color:var(--muted)}.crystal strong{font-size:14px;line-height:1.4}.crystal .next{font-size:12px;color:var(--muted);overflow-wrap:anywhere;min-height:3.1em}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}.controls label{display:grid;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}select,input[type=number]{min-width:0;width:100%;height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--input);font-size:13px}.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:7px 11px;font-size:12px;font-weight:700}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover:not(:disabled){filter:brightness(1.06)}.check{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--muted)}.check input{accent-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.metric{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:11px 12px}.metric small{display:block;font-size:12px;color:var(--muted)}.metric b{font-size:18px;display:block;line-height:1.5;overflow-wrap:anywhere}.metric em{font-size:11px;color:var(--muted);font-style:normal}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;text-align:left;min-width:650px;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:650;background:var(--soft)}tr:last-child td{border-bottom:0}.row-in{background:var(--input)}.badge{display:inline-flex;gap:5px;align-items:center;border-radius:6px;padding:2px 7px;background:var(--soft);font-size:12px}.badge.up{color:var(--gold);font-weight:650}.badge.stone{color:var(--gold)}.pag{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}.pag span{font-size:12px;color:var(--muted);margin-right:auto}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}summary{cursor:pointer;font-weight:650;font-size:12px;color:var(--muted)}details p{margin-top:7px}.pool{display:grid;grid-template-columns:100px 1fr;gap:5px 8px;margin-top:8px;font-size:12px}.pool b{color:var(--muted)}.stones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stone{padding:11px 12px;border:1px solid var(--line);background:var(--input);border-radius:9px}.stone strong{font-size:13px;display:block}.stone span{font-size:12px;display:block;color:var(--muted);margin-top:4px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:470px){.panel{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics,.stones{grid-template-columns:1fr}.check{margin-left:0}.crystal{padding:9px}}
+.planner-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.planner-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.planner-mon{display:flex;align-items:center;gap:8px;background:var(--input);border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0}.planner-mon img{object-fit:contain;width:62px;height:62px;image-rendering:pixelated;flex:none}.planner-mon strong,.planner-mon span,.planner-mon small{display:block;overflow-wrap:anywhere}.planner-mon span,.planner-mon small{font-size:11px;color:var(--muted)}.planner-route{max-height:none}.planner-route th{position:sticky;top:0;z-index:1}.planner-route td{white-space:normal;overflow-wrap:anywhere}.planner-lost{background:var(--soft)}.planner-unreached{color:var(--muted)}@media(max-width:650px){.planner-team,.planner-controls{grid-template-columns:1fr}.planner-mon img{width:52px;height:52px}}
+
+.planner-switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.planner-switch button[aria-pressed=true]{background:var(--accent);color:#fff}.daily-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.daily-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.daily-teams{display:grid;gap:10px;margin-top:12px}.daily-trip{border:1px solid var(--line);background:var(--input);border-radius:12px;padding:12px}.daily-trip-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:space-between;margin-bottom:9px}.daily-trip-head strong{font-size:15px}.daily-trip-head small{color:var(--muted)}.daily-geodes{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.daily-geodes b{color:var(--gold)}.daily-trip .planner-mon{background:var(--card)}.daily-trip .planner-mon img{width:48px;height:48px}.daily-trip .planner-mon small{font-size:10px}.daily-assumed{border-style:dashed}.daily-trip .badge{font-size:11px}.daily-trip-foot{font-size:12px;color:var(--muted);margin-top:9px}@media(max-width:650px){.daily-controls{grid-template-columns:1fr}.daily-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.planner-k{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap}.planner-k select{width:auto;min-width:132px;max-width:100%;color:var(--ink);background:var(--input);border:1px solid var(--line)}@media(max-width:500px){.planner-k{width:100%}.planner-k select{flex:1}}
+</style><style>
+:root[data-theme=dark] ::selection{background:#4a4a4a;color:#eeeeee}
+:root[data-theme=dark] .crystal[aria-pressed=true]{border-color:#888888;box-shadow:0 0 0 1px #888888;background:#303030}
+:root[data-theme=dark] .btn.primary{background:#484848;border-color:#666666;color:#e7e7e7}
+:root[data-theme=dark] :is(button,input,select,summary):focus-visible{outline-color:#a0a0a0}
+:root[data-theme=dark] .check input{accent-color:#a0a0a0}
+</style><style>
+.exp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:9px}.exp-card{text-align:left;min-width:0;border:1px solid var(--line);background:var(--input);border-radius:11px;padding:11px 12px;display:grid;gap:4px}.exp-card[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.exp-card:hover{background:var(--soft)}.exp-card strong{font-size:20px;font-weight:800}.exp-name{font-weight:700;font-size:12px;color:var(--muted)}.exp-names{font-size:12px;overflow-wrap:anywhere}.exp-card small{font-size:11px;color:var(--muted)}.exp-progress{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.exp-progress div{height:100%;background:var(--accent);border-radius:3px}.exp-empty{color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:10px;padding:14px;grid-column:1/-1}.exp-info{display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:12px 0 0}.exp-geodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.exp-geode{background:var(--input);border:1px solid var(--line);padding:10px;border-radius:9px;display:grid;gap:4px;text-align:left}.exp-geode:not(:disabled):hover{background:var(--soft);border-color:var(--accent)}.exp-geode b{font-size:20px;color:var(--good)}.exp-geode small{font-size:11px;color:var(--muted)}.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reward-box{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--input);min-width:0}.reward-box h3{font-size:13px;margin-bottom:6px}.reward-items{display:flex;gap:5px;flex-wrap:wrap}.reward-chip{display:inline-flex;gap:5px;padding:4px 7px;border-radius:6px;background:var(--soft);font-size:12px;align-items:center;flex-wrap:wrap}.reward-chip b{font-weight:700}.xp-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}.xp-row:last-child{border-bottom:0}.exp-floor-table{min-width:0}.exp-floor-table td{white-space:normal;overflow-wrap:anywhere}.pending-row td:last-child{color:var(--gold)}.pending-pill{color:var(--gold);font-weight:600}.scope{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.scope select{width:auto;height:32px;font-size:12px}.exp-detail-label{font-size:12px;color:var(--muted);margin:10px 0 6px}.exp-foot{margin-top:10px;font-size:12px;color:var(--muted)}#forecast-panel{scroll-margin-top:12px}
+@media(max-width:760px){.exp-geodes{grid-template-columns:repeat(3,minmax(0,1fr))}.reward-grid{grid-template-columns:1fr}.exp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.exp-geodes,.exp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.scope{margin-left:0}}
+</style><style>
+.fossil-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));align-items:end;gap:9px;margin:8px 0 10px}.fossil-controls label{font-size:12px;color:var(--muted);display:grid;gap:5px}.fossil-sub{display:block;font-size:11px;color:var(--muted);margin-top:4px;white-space:normal}.fossil-hint{padding:10px 12px;border:1px solid var(--line);background:var(--input);border-radius:9px;font-size:13px;line-height:1.65;margin:8px 0}.fossil-hit{background:var(--soft)}.fossil-shiny{color:var(--gold);font-weight:800;white-space:nowrap}.fossil-note{font-size:12px;line-height:1.65;color:var(--muted);margin-top:9px}.fossil-filter{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:10px 0}.fossil-filter input{width:auto;height:auto}.fossil-table td{white-space:normal;min-width:70px}.fossil-table td:nth-child(2){min-width:105px}
+</style><style>.future-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}.future-controls label{font-size:12px;font-weight:650;color:var(--muted);display:grid;gap:4px;align-content:start}
+.future-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}.future-stat{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:3px;min-width:0}.future-stat>span{color:var(--muted);font-size:12px;font-weight:700}.future-stat>b{font-size:23px;color:var(--ink);line-height:1.2}.future-stat>b>small{font-size:11px;color:var(--muted);font-weight:600}.future-stat>em{font-size:11px;font-style:normal;color:var(--muted);overflow-wrap:anywhere}.future-best{border-color:var(--gold)}.future-best>b{color:var(--gold)}.future-rec{font-size:13px;font-weight:650;color:var(--ink)}.future-table{min-width:530px}.future-table th,.future-table td{vertical-align:top;white-space:normal;min-width:92px}.future-table td:nth-child(2),.future-table th:nth-child(2){min-width:62px}.future-table td small{display:block;font-size:11px;margin-top:3px;line-height:1.35;overflow-wrap:anywhere}.future-hit{background:var(--soft)}.future-hit b{color:var(--gold)}@media(max-width:900px){.future-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:550px){.future-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.future-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><style id="gray-light-theme">:root:not([data-theme="dark"]){--bg:#f4f4f4;--panel:#fff;--card:#fff;--card2:#fff;--line:#d9d9d9;--text:#242424;--txt:#242424;--ink:#242424;--muted:#636363;--dim:#828282;--field:#f5f5f5;--subcard:#f1f1f1;--soft:#eeeeee;--hover:#e7e7e7;--input:#f7f7f7;--btn:#e8e8e8;--accent:#474747;--active:#474747;--primary:#474747;--primarytext:#fff;--active-text:#fff;--btntext:#303030;}
+:root:not([data-theme="dark"]) ::selection{background:#dedede;color:#242424}</style><style id="gray-control-details">
+:root:not([data-theme="dark"]) :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #828282;outline-offset:2px}
+:root:not([data-theme="dark"]) input[type="checkbox"],:root:not([data-theme="dark"]) input[type="radio"]{accent-color:#565656}
+</style><style id="cbr-light-palette">
+:root:not([data-theme="dark"]){--bg:#f5f3ed;--paper:#f5f3ed;--panel:#fffdfa;--card:#fffdfa;--card2:#fffdfa;--line:#dcd5c6;--ink:#44514b;--text:#44514b;--txt:#44514b;--muted:#5f695f;--dim:#5f695f;--faint:#5f695f;--field:#f8f6f0;--input:#f8f6f0;--soft:#ede9e0;--soft-strong:#e4ded2;--subcard:#ede9e0;--hover:#e4ded2;--btn:#ede9e0;--btntext:#44514b;--forest:#44514b;--accent:#ac541e;--active:#ac541e;--primary:#ac541e;--primarytext:#fff;--active-text:#fff;--theme-accent:#c06223;}
+:root:not([data-theme="dark"]) ::selection{background:#e4ded2;color:#44514b}
+:root:not([data-theme="dark"]) :is(button,a,input,select,textarea,summary,article):focus-visible{outline:2px solid #ac541e;outline-offset:2px}
+:root:not([data-theme="dark"]) input[type="checkbox"],:root:not([data-theme="dark"]) input[type="radio"]{accent-color:#ac541e}
+:root:not([data-theme="dark"]) .crystal[aria-pressed=true],:root:not([data-theme="dark"]) .exp-card[aria-pressed=true]{background:#f2e5d8;border-color:#ac541e;box-shadow:0 0 0 1px #ac541e}
+</style>
+<style id="hub-natural-height">html{overflow:hidden!important;height:auto!important;min-height:0!important}body{display:flow-root;height:auto!important;min-height:0!important;overflow:visible!important}</style><style>
+#friendInput,#friendExportCode{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--input);color:var(--ink);font:inherit;padding:10px;resize:vertical}
+.friend-copy-action{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}#friendCopyStatus{margin:0 0 9px}.friend-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px;max-height:390px;overflow:auto}
+.friend-roster .planner-mon{min-width:0}.friend-roster .planner-mon small{white-space:normal}.friend-roster .friend-disabled{opacity:.6}
+.friend-tag{color:var(--good)!important;font-weight:700}.friend-maybe{color:var(--warn)!important}
+</style></head><body>
+<div class="panel" id="empty">
+ <h2 style="font-size:17px">地下通道 · 探险与晶洞预测</h2><p class="muted" style="margin-top:5px">点击页面右上角「导入存档」，自动查看探险结果、规划当天剩余最多 10 趟队伍、预测至尊晶洞及各类晶洞开启结果。无需重复导入。</p>
+</div>
+<div id="content" hidden>
+<section class="panel" id="expedition-panel">
+  <div class="section-head"><h2>地下通道 · 探险结果预览</h2><span class="state" id="expCount"></span></div>
+  <div class="exp-cards" id="expCards"></div>
+  <div id="expDetail" hidden>
+    <div class="exp-info" id="expInfo"></div><p id="expWarnings" class="warn"></p>
+    <div class="metrics" id="expOverview"></div>
+    <div class="section-head" style="margin:0"><h3 style="font-size:14px">预计新增晶洞</h3><span class="muted">点击品质，查看全部队伍预计新增晶洞的开启结果</span></div>
+    <div class="exp-geodes" id="expGeodes"></div>
+    <div class="reward-grid">
+      <div class="reward-box"><h3>道具与树果</h3><div class="reward-items" id="expItems"></div></div>
+      <div class="reward-box"><h3>石板与化石</h3><div class="reward-items" id="expPlates"></div><div class="reward-items" id="expFossils" style="margin-top:5px"></div><p class="muted" id="expConverted" style="margin-top:5px"></p></div>
+      <div class="reward-box"><h3>首次达成里程碑</h3><div class="reward-items" id="expMilestones"></div></div>
+      <div class="reward-box"><h3>宝可梦预计经验</h3><div id="expXP"></div></div>
+    </div>
+    <details id="expFloor" hidden><summary>特殊道具掉落楼层</summary><div class="scroll" style="margin-top:10px"><table class="exp-floor-table"><thead><tr><th>完成层数</th><th>预计掉落（不含金币、碎片）</th></tr></thead><tbody id="expFloorRows"></tbody></table></div></details>
+  </div>
+  <p class="exp-foot">本区域仅读取已经派遣的探险存档，含借用宝可梦及已保存的友谊加成；未派遣探险的本地种子预测见「至尊晶洞预测」。结束时刻按北京时间显示；预计奖励按当前已派遣计划、可读取记录及已召回进度汇总，实际领奖校验、地区解锁、重复石板或之后的操作可能改变结果。</p>
+ </section>
+ <div class="planner-switch" id="planner-switch" hidden><button class="btn" id="plannerModeDay" aria-pressed="true">当日整体规划</button><button class="btn" id="plannerModeSingle" aria-pressed="false">单趟最深队伍</button></div>
+<section class="panel" id="friend-planner-panel" hidden>
+ <div class="section-head"><h2>好友借用名单</h2><div class="friend-copy-action"><span class="state" id="friendSummary">尚未导入 · 默认只使用自有宝可梦</span><button class="btn primary" id="friendCopyCode" type="button">复制控制台代码</button></div></div>
+ <p class="muted" style="margin:0 0 7px">在游戏地下通道配队窗口打开好友借用列表，清空搜索和筛选，并确保没有已选中的好友借用个体。按 F12 打开 Console（控制台），粘贴并执行复制的代码，再将返回的名单粘贴至下方。</p>
+ <p class="state" id="friendCopyStatus" role="status" aria-live="polite" hidden></p>
+ <details id="friendImportDetails"><summary>导入或更新实时借用名单</summary>
+ <p class="muted" style="margin:8px 0">粘贴在游戏借用界面导出的名单 JSON。导出代码只读取当前列表，不包含好友姓名或真实账号标识；不发送网络请求，不修改存档。与神兽阵容分析共享当前网页的名单，实际可借用资格依关卡而异。借用状态变化或每日刷新后，请重新导出。</p>
+ <details id="friendCodeDetails" style="margin:0 0 10px"><summary>查看导出代码</summary><textarea id="friendExportCode" aria-label="好友名单导出代码" readonly rows="5" spellcheck="false" style="margin-top:6px"></textarea></details>
+ <textarea id="friendInput" aria-label="好友借用名单 JSON" placeholder="粘贴好友借用名单 JSON…" rows="4"></textarea>
+ <div class="actions" style="margin-top:8px"><button class="btn primary" id="friendImport">导入名单</button><button class="btn" id="friendClear">清除名单</button><span class="state" id="friendMessage" role="status"></span></div>
+ </details>
+ <div id="friendLoaded" hidden>
+ <div class="actions" style="margin-top:10px"><label class="check"><input type="checkbox" id="friendUse" checked>将可借用好友加入规划</label><span class="state" id="friendTime"></span></div>
+ <p class="muted" id="friendCaution"></p>
+ <details id="friendRosterDetails" style="margin-top:10px"><summary>查看名单</summary><div id="friendRoster" class="friend-roster"></div></details>
+ </div>
+</section>
+<section class="panel" id="daily-planner-panel" hidden>
+ <div class="section-head"><h2>当日整体 · 最优配队</h2><span id="dailyQuota" class="state"></span></div>
+ <div class="controls daily-controls">
+  <label>后续未刷新地形<select id="dailyTheme"><option value="auto">自动推荐（条件预案）</option></select></label>
+  <label>搜索精度<select id="dailyPrecision"><option value="fast">快速</option><option value="normal" selected>标准</option><option value="fine">精细</option></select></label>
+  <label>石板掉落池<select id="dailyPlate"><option value="auto">按存档自动判断</option><option value="on">开启</option><option value="off">关闭</option></select></label>
+ </div>
+ <div class="actions"><button class="btn primary" id="dailyRun">生成今日整体方案</button><button class="btn" id="dailyStop" hidden>停止优化</button><span class="state" id="dailyStatus" role="status"></span></div>
+ <p class="muted" id="dailyBoard" style="margin-top:8px"></p>
+ <p class="muted" style="margin-top:5px">至尊晶洞数量优先；同数量比较实际通关的最深层号合计，再比较实际挖掘层数。首层未通关的趟次记为 0，不计入通关层号合计。未刷新地形是条件预案，刷新后请重新导入存档重算。</p>
+ <div id="dailyResult" hidden>
+   <div class="metrics daily-metrics" id="dailyMetrics"></div>
+   <p class="muted" id="dailyConfirmed"></p>
+   <div id="dailyTeams" class="daily-teams"></div>
+ </div>
+</section>
+
+ <section class="panel" id="under-planner-panel">
+  <div class="section-head"><h2>挖掘最优队伍规划</h2><label class="planner-k"><span>探险 K</span><select id="plannerK" aria-label="探险 K 值" disabled><option value="">待导入存档</option></select></label></div>
+  <div class="controls planner-controls">
+    <label>本次地形<select id="plannerTheme"></select></label>
+    <label>出发层数<select id="plannerStart"></select></label>
+    <label>搜索精度<select id="plannerBudget"><option value="12">快速 · 12 支候选</option><option value="24" selected>标准 · 24 支候选</option><option value="48">精细 · 48 支候选</option></select></label>
+  </div>
+  <div class="actions"><button class="btn primary" id="plannerRun">计算最深队伍</button><button class="btn" id="plannerStop" hidden>停止计算</button><span class="state" id="plannerStatus" role="status"></span></div>
+  <p class="muted" id="plannerNote" style="margin-top:8px">使用本次探险序号和存档中的可派遣宝可梦进行本地战斗推演，推荐已测试组合中的最深队伍。</p>
+  <div id="plannerResult" hidden>
+    <div class="metrics" id="plannerMetrics"></div>
+    <div class="planner-team" id="plannerTeam"></div>
+    <p class="exp-info" id="plannerLoss"></p>
+    <details id="plannerCompare"><summary>其他候选队伍</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>队伍</th><th>出发层</th><th>预计通关至</th><th>卡关敌人</th></tr></thead><tbody id="plannerAlt"></tbody></table></div></details>
+    <div class="section-head" style="margin-top:18px"><h3 style="font-size:14px">逐层敌人预测</h3><span class="state" id="plannerRouteInfo"></span></div>
+    <div class="actions" style="margin:8px 0">
+      <label class="scope" style="margin-left:0">范围 <select id="plannerScope"><option value="reached">预计经过范围</option><option value="all">完整地形路线（至1000层）</option></select></label>
+      <label class="check"><input type="checkbox" id="plannerOnlyGuards">只看守卫层</label>
+    </div>
+    <div class="scroll planner-route"><table><thead><tr><th>楼层</th><th>野生敌人</th><th>追加敌人</th><th>守卫</th><th>营地</th></tr></thead><tbody id="plannerRoute"></tbody></table></div>
+    <div class="pag"><span id="plannerPageInfo"></span><button class="btn" id="plannerPrev">上一页</button><button class="btn" id="plannerNext">下一页</button></div>
+  </div>
+</section>
+
+ <section class="panel" id="future-expedition-panel">
+  <div class="section-head"><h2>未派遣探险 · 至尊晶洞预测</h2><span class="state" id="futureStatus"></span></div>
+  <p class="muted">v0.6.35 本地种子模式。逐层模拟未来探险的直接晶洞掉落，并对比所有已解锁出发层数。目标层数为假设的队伍可达上限，不预测战斗胜负。</p>
+  <div class="future-controls">
+    <label>预计最终层数<input id="futureEnd" type="number" min="1" max="1000" step="1" value="200"></label>
+    <label>未来探险次数<input id="futureRuns" type="number" min="1" max="100" value="20" step="1"></label>
+    <label>预设探险地形<select id="futureTheme"></select></label>
+    <label>阿尔宙斯石板掉落池<select id="futurePlate"><option value="auto">自动（按存档推断）</option><option value="on">已开启</option><option value="off">未开启</option></select></label>
+    <label>多次探险石板状态<select id="futureCarry"><option value="carry">连续执行 · 继承前序石板</option><option value="snapshot">独立比较 · 当前存档状态</option></select></label>
+  </div>
+  <p class="muted" id="futureKnownThemes"></p>
+  <p class="warn" id="futureWarning" style="font-size:12px;margin-top:6px" role="status"></p>
+  <div class="future-summary" id="futureSummary"></div>
+  <p id="futureRec" class="future-rec"></p>
+  <div class="actions" style="margin:12px 0 8px">
+    <button id="futureRefresh" class="btn primary">重新计算</button>
+    <label class="check"><input type="checkbox" id="futureOnly" checked>只看有至尊晶洞的探险</label>
+  </div>
+  <div class="scroll"><table class="future-table"><thead id="futureHead"></thead><tbody id="futureBody"></tbody></table></div>
+  <p class="muted" id="futureNote" style="margin-top:9px"></p>
+  <details><summary>计算依据与限制</summary><p class="muted">采用探险计数 under.n 与个人种子逐层计算。150–199层至尊权重0.1，200–1000层权重0.3，每10层守卫追加判定。始发层奖励系数：1/25层1.00、50层1.05、75层1.10、100层1.15、150层1.30；再乘当前版本固定1.20。不同起点会改变每层随机消耗。本表每列独立模拟一种起点，从同一当前计数开始，不会修改存档。</p><p class="muted">未来地形、队伍实际可达楼层、地区开放、石板领取/召回及更新可能改变预测。建议每次派遣后重新导入存档，核对下方实际已生成的探险计划。每日派遣额度与队伍冷却不在此表计算范围内。</p></details>
+</section>
+<section class="panel" id="crystal-inventory-panel">
+  <div class="section-head"><h2>晶洞库存与下一次开启</h2><span class="state" id="regionState"></span></div>
+  <div class="cards" id="cards"></div>
+  <details><summary>宝石池与预测条件</summary><p class="muted" id="poolState"></p><div class="pool" id="pool"></div><p class="muted">按 v0.6.35 的地区通关状态、现有阿尔宙斯形态及宝石池顺序推算。本区域预测晶洞开启；未派遣探险使用新版本地种子算法，可在「至尊晶洞预测」独立模拟掉落。</p></details>
+ </section>
+ <section class="panel" id="fossil-panel">
+  <div class="section-head"><h2>闪光化石预测</h2><span class="state" id="fossilState"></span></div>
+  <div class="metrics" id="fossilMetrics"></div>
+  <div class="fossil-controls">
+    <label>模拟领取顺序<select id="fossilFirst"><option value="default">按预计结束顺序</option></select></label>
+    <label>优先队伍领取方式<select id="fossilMode" disabled><option value="full">按预计最终楼层</option><option value="now">如果现在撤离</option><option value="custom">指定撤离楼层</option></select></label>
+    <label id="fossilCustom" hidden>模拟完成楼层<input id="fossilCutoff" type="number" min="0" step="1"></label>
+  </div>
+  <p class="fossil-hint" id="fossilHint" aria-live="polite"></p>
+  <label class="fossil-filter"><input type="checkbox" id="fossilOnly">仅看闪光／可能闪光候选</label>
+  <div class="scroll"><table class="fossil-table"><thead><tr><th>领取队伍</th><th>化石宝可梦</th><th>最早撤离层数</th><th>化石序号</th><th>异色概率</th><th>预计结果</th></tr></thead><tbody id="fossilRows"></tbody></table></div>
+  <p class="fossil-note">预测使用存档中的 fossilN 独立计数器与已派遣探险的奖励计划，未来位置最多扫描 50,000 只化石。提前撤离不提高闪光概率，只会提前结算已完成楼层的奖励。模拟中仅优先领取队伍使用指定撤离方式，其他队伍按预计最终楼层、结束时间结算；剩余探险时间、领取先后、地区图鉴与存档状态改变均可能影响结果。此功能仅读取存档，不会执行撤离或领取；操作后请重新导入存档。</p>
+</section>
+<section class="panel" id="forecast-panel">
+  <div class="section-head"><h2>晶洞开启序列</h2><span class="state" id="searchState"></span></div>
+  <div class="controls">
+   <label>晶洞类型<select id="source"></select></label>
+   <label>宝石属性<select id="type"><option value="">全部属性</option></select></label>
+   <label>宝石品质<select id="quality"><option value="">全部品质</option></select></label>
+   <label>扫描未来开启次数<input id="scan" type="number" min="1" max="50000" step="1" value="5000"></label>
+  </div>
+  <div class="actions"><button class="btn" id="ghost">传说幽灵系</button><button class="btn" id="megaOnly">仅 MEGA 石</button><button class="btn" id="reset">清除筛选</button><label class="scope">开启范围<select id="scope"><option value="all">全部未来</option><option value="stock">仅现有库存</option><option value="available">库存 + 探险预计</option><option value="pending">仅探险预计新增</option></select></label></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="scroll"><table><thead><tr><th>距离现在</th><th>K 值</th><th>获得宝石</th><th>升阶</th><th>额外 MEGA 石</th><th>库存</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="pag"><span id="pageText"></span><button class="btn" id="prev">上一页</button><button class="btn" id="next">下一页</button></div>
+  <p class="muted" style="margin-top:9px">第 1 个 = 下一次开启所选晶洞。K 值从 0 开始；不同晶洞各自计数。预计新增部分假设先开启现有库存、再开启探险获得的晶洞；中途领取或开晶洞后请重新导入。</p>
+ </section>
+ 
+</div>
+<script>
+'use strict';
+const REGION_POOLS={"kanto":[["bug","poison","normal","flying","electric","ground","fairy","fire","grass","water","fighting","psychic","rock","steel","ghost"],["bug","flying","poison","normal","electric","ground","fairy","fire","grass","water","fighting","psychic","rock","steel","ice","ghost"],["grass","poison","fire","flying","water","psychic","ice","ghost","fighting","normal","bug","electric","rock","dragon"],["ice","flying","electric","fire","psychic"]],"johto":[["normal","flying","bug","poison","water","electric","fairy","psychic","grass","ground","dark","ghost","ice","fire"],["normal","flying","bug","poison","water","electric","psychic","grass","fairy","rock","ground","steel","fire","ice","dragon","fighting"],["grass","fire","water","fairy","flying","electric","psychic","dark","normal","steel","ground","bug","rock","fighting","ice"],["electric","fire","water","psychic","flying","grass"]],"hoenn":[["dark","normal","bug","water","grass","flying","ground","fighting","fairy","rock","steel","psychic","electric","poison","fire","ghost","ice"],["dark","normal","bug","flying","poison","water","grass","psychic","fairy","fighting","ghost","steel","rock","electric","fire","ground","dragon","ice"],["grass","fire","fighting","water","ground","psychic","fairy","normal","steel","rock","bug","dragon","flying"],["rock","ice","steel","dragon","psychic","water","ground","flying"]],"sinnoh":[["normal","flying","bug","electric","grass","poison","water","ghost","dark","steel","psychic","rock","fairy","ground","fighting","ice"],["normal","flying","water","bug","electric","grass","poison","ground","ghost","dark","psychic","steel","fighting","ice","rock"],["grass","ground","fire","fighting","water","steel","rock","ghost","dark","dragon","flying","normal","electric","fairy","ice","psychic"],["psychic","steel","dragon","water","fire","normal","ghost","dark","grass"]],"unova":[["normal","dark","psychic","flying","electric","rock","fighting","bug","poison","grass","fairy","water","ground","fire","ghost","ice","steel"],["normal","dark","grass","fire","water","psychic","flying","electric","rock","fighting","ground","bug","poison","fairy","ghost","ice","steel","dragon"],["grass","fire","fighting","water","ground","steel","normal","rock","flying","dark","electric","dragon","ice","bug"],["psychic","fire","steel","fighting","rock","grass","flying","electric","dragon","ground","ice","water","normal","bug"]],"kalos":[["normal","flying","bug","fighting","psychic","poison","water","electric","ghost","grass"],["normal","ground","fire","flying","bug","fairy","grass","fighting","dark","psychic","steel","ghost","rock","water","poison","dragon","electric","ice"],["grass","fighting","fire","psychic","water","dark","normal","fairy","steel","ghost","rock","dragon","ice","flying","electric"],["fairy","dark","flying","dragon","ground","rock","psychic","ghost","fire","water"]],"supreme":["psychic","fighting","dragon","water","ground","fire","flying","rock","fairy"]};
+const REGIONS=[['kanto','关都','Maître',0,13],['johto','城都','Maître Johto',14,29],['hoenn','丰缘','Maître Hoenn',31,47],['sinnoh','神奥','Maître Sinnoh',48,64],['unova','合众','Maître Unys',66,82],['kalos','卡洛斯','Maître Kalos',84,100]];
+const T=['普通','少见','稀有','传说','至尊'],C=['#9aa4b1','#3b82f6','#a855f7','#d4a527','linear-gradient(135deg,#ff4c60 0%,#ff9d42 17%,#ffe659 33%,#5be38d 49%,#4dd7ff 65%,#6479ff 81%,#d66cff 100%)'];
+const ZH={normal:'一般',fire:'火',water:'水',grass:'草',electric:'电',ice:'冰',fighting:'格斗',poison:'毒',ground:'地面',flying:'飞行',psychic:'超能力',bug:'虫',rock:'岩石',ghost:'幽灵',dragon:'龙',dark:'恶',steel:'钢',fairy:'妖精'};
+const ARCEUS=['fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+const M=[['aerodactylite','化石翼龙进化石'],['steelixite','大钢蛇进化石'],['sablenite','勾魂眼进化石']];
+const UP=[.1,.06,.03],$=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN');
+let state=null,seq=[],filtered=[],page=0,onlyMega=false,limit=5000,chosen=3;
+function roll(seed,tag,k,channel=0){let a=1779033703^(24348<<16|41597),b=3144134277^(15337<<16|49222);const s=seed+'|'+tag+'|'+k+'|'+channel;for(let j=0;j<s.length;j++){const c=s.charCodeAt(j);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0))/9007199254740992}
+function count(v){return Math.max(0,Math.floor(Number(v)||0))}
+// Read-only expedition preview: use pre-generated plans in under.slots, never launch or modify a game.
+const MON_NAMES={"1":"妙蛙种子","2":"妙蛙草","3":"妙蛙花","4":"小火龙","5":"火恐龙","6":"喷火龙","7":"杰尼龟","8":"卡咪龟","9":"水箭龟","10":"绿毛虫","11":"铁甲蛹","12":"巴大蝶","13":"独角虫","14":"铁壳蛹","15":"大针蜂","16":"波波","17":"比比鸟","18":"大比鸟","19":"小拉达","20":"拉达","21":"烈雀","22":"大嘴雀","23":"阿柏蛇","24":"阿柏怪","25":"皮卡丘","26":"雷丘","27":"穿山鼠","28":"穿山王","29":"尼多兰","30":"尼多娜","31":"尼多后","32":"尼多朗","33":"尼多力诺","34":"尼多王","35":"皮皮","36":"皮可西","37":"六尾","38":"九尾","39":"胖丁","40":"胖可丁","41":"超音蝠","42":"大嘴蝠","43":"走路草","44":"臭臭花","45":"霸王花","46":"派拉斯","47":"派拉斯特","48":"毛球","49":"摩鲁蛾","50":"地鼠","51":"三地鼠","52":"喵喵","53":"猫老大","54":"可达鸭","55":"哥达鸭","56":"猴怪","57":"火暴猴","58":"卡蒂狗","59":"风速狗","60":"蚊香蝌蚪","61":"蚊香君","62":"蚊香泳士","63":"凯西","64":"勇基拉","65":"胡地","66":"腕力","67":"豪力","68":"怪力","69":"喇叭芽","70":"口呆花","71":"大食花","72":"玛瑙水母","73":"毒刺水母","74":"小拳石","75":"隆隆石","76":"隆隆岩","77":"小火马","78":"烈焰马","79":"呆呆兽","80":"呆壳兽","81":"小磁怪","82":"三合一磁怪","83":"大葱鸭","84":"嘟嘟","85":"嘟嘟利","86":"小海狮","87":"白海狮","88":"臭泥","89":"臭臭泥","90":"大舌贝","91":"刺甲贝","92":"鬼斯","93":"鬼斯通","94":"耿鬼","95":"大岩蛇","96":"催眠貘","97":"引梦貘人","98":"大钳蟹","99":"巨钳蟹","100":"霹雳电球","101":"顽皮雷弹","102":"蛋蛋","103":"椰蛋树","104":"卡拉卡拉","105":"嘎啦嘎啦","106":"飞腿郎","107":"快拳郎","108":"大舌头","109":"瓦斯弹","110":"双弹瓦斯","111":"独角犀牛","112":"钻角犀兽","113":"吉利蛋","114":"蔓藤怪","115":"袋兽","116":"墨海马","117":"海刺龙","118":"角金鱼","119":"金鱼王","120":"海星星","121":"宝石海星","122":"魔墙人偶","123":"飞天螳螂","124":"迷唇姐","125":"电击兽","126":"鸭嘴火兽","127":"凯罗斯","128":"肯泰罗","129":"鲤鱼王","130":"暴鲤龙","131":"拉普拉斯","132":"百变怪","133":"伊布","134":"水伊布","135":"雷伊布","136":"火伊布","137":"多边兽","138":"菊石兽","139":"多刺菊石兽","140":"化石盔","141":"镰刀盔","142":"化石翼龙","143":"卡比兽","144":"急冻鸟","145":"闪电鸟","146":"火焰鸟","147":"迷你龙","148":"哈克龙","149":"快龙","150":"超梦","151":"梦幻","152":"菊草叶","153":"月桂叶","154":"大竺葵","155":"火球鼠","156":"火岩鼠","157":"火暴兽","158":"小锯鳄","159":"蓝鳄","160":"大力鳄","161":"尾立","162":"大尾立","163":"咕咕","164":"猫头夜鹰","165":"芭瓢虫","166":"安瓢虫","167":"圆丝蛛","168":"阿利多斯","169":"叉字蝠","170":"灯笼鱼","171":"电灯怪","172":"皮丘","173":"皮宝宝","174":"宝宝丁","175":"波克比","176":"波克基古","177":"天然雀","178":"天然鸟","179":"咩利羊","180":"茸茸羊","181":"电龙","182":"美丽花","183":"玛力露","184":"玛力露丽","185":"树才怪","186":"蚊香蛙皇","187":"毽子草","188":"毽子花","189":"毽子棉","190":"长尾怪手","191":"向日种子","192":"向日花怪","193":"蜻蜻蜓","194":"乌波","195":"沼王","196":"太阳伊布","197":"月亮伊布","198":"黑暗鸦","199":"呆呆王","200":"梦妖","201":"未知图腾","202":"果然翁","203":"麒麟奇","204":"榛果球","205":"佛烈托斯","206":"土龙弟弟","207":"天蝎","208":"大钢蛇","209":"布鲁","210":"布鲁皇","211":"千针鱼","212":"巨钳螳螂","213":"壶壶","214":"赫拉克罗斯","215":"狃拉","216":"熊宝宝","217":"圈圈熊","218":"熔岩虫","219":"熔岩蜗牛","220":"小山猪","221":"长毛猪","222":"太阳珊瑚","223":"铁炮鱼","224":"章鱼桶","225":"信使鸟","226":"巨翅飞鱼","227":"盔甲鸟","228":"戴鲁比","229":"黑鲁加","230":"刺龙王","231":"小小象","232":"顿甲","233":"多边兽２型","234":"惊角鹿","235":"图图犬","236":"无畏小子","237":"战舞郎","238":"迷唇娃","239":"电击怪","240":"鸭嘴宝宝","241":"大奶罐","242":"幸福蛋","243":"雷公","244":"炎帝","245":"水君","246":"幼基拉斯","247":"沙基拉斯","248":"班基拉斯","249":"洛奇亚","250":"凤王","251":"时拉比","252":"木守宫","253":"森林蜥蜴","254":"蜥蜴王","255":"火稚鸡","256":"力壮鸡","257":"火焰鸡","258":"水跃鱼","259":"沼跃鱼","260":"巨沼怪","261":"土狼犬","262":"大狼犬","263":"蛇纹熊","264":"直冲熊","265":"刺尾虫","266":"甲壳茧","267":"狩猎凤蝶","268":"盾甲茧","269":"毒粉蛾","270":"莲叶童子","271":"莲帽小童","272":"乐天河童","273":"橡实果","274":"长鼻叶","275":"狡猾天狗","276":"傲骨燕","277":"大王燕","278":"长翅鸥","279":"大嘴鸥","280":"拉鲁拉丝","281":"奇鲁莉安","282":"沙奈朵","283":"溜溜糖球","284":"雨翅蛾","285":"蘑蘑菇","286":"斗笠菇","287":"懒人獭","288":"过动猿","289":"请假王","290":"土居忍士","291":"铁面忍者","292":"脱壳忍者","293":"咕妞妞","294":"吼爆弹","295":"爆音怪","296":"幕下力士","297":"铁掌力士","298":"露力丽","299":"朝北鼻","300":"向尾喵","301":"优雅猫","302":"勾魂眼","303":"大嘴娃","304":"可可多拉","305":"可多拉","306":"波士可多拉","307":"玛沙那","308":"恰雷姆","309":"落雷兽","310":"雷电兽","311":"正电拍拍","312":"負电拍拍","313":"电萤虫","314":"甜甜萤","315":"毒蔷薇","316":"溶食兽","317":"吞食兽","318":"利牙鱼","319":"巨牙鲨","320":"吼吼鲸","321":"吼鲸王","322":"呆火驼","323":"喷火驼","324":"煤炭龟","325":"跳跳猪","326":"噗噗猪","327":"晃晃斑","328":"大颚蚁","329":"超音波幼虫","330":"沙漠蜻蜓","331":"刺球仙人掌","332":"梦歌仙人掌","333":"青绵鸟","334":"七夕青鸟","335":"猫鼬斩","336":"饭匙蛇","337":"月石","338":"太阳岩","339":"泥泥鳅","340":"鲶鱼王","341":"龙虾小兵","342":"铁螯龙虾","343":"天秤偶","344":"念力土偶","345":"触手百合","346":"摇篮百合","347":"太古羽虫","348":"太古盔甲","349":"丑丑鱼","350":"美纳斯","351":"飘浮泡泡","352":"变隐龙","353":"怨影娃娃","354":"诅咒娃娃","355":"夜巡灵","356":"彷徨夜灵","357":"热带龙","358":"风铃铃","359":"阿勃梭鲁","360":"小果然","361":"雪童子","362":"冰鬼护","363":"海豹球","364":"海魔狮","365":"帝牙海狮","366":"珍珠贝","367":"猎斑鱼","368":"樱花鱼","369":"古空棘鱼","370":"爱心鱼","371":"宝贝龙","372":"甲壳龙","373":"暴飞龙","374":"铁哑铃","375":"金属怪","376":"巨金怪","377":"雷吉洛克","378":"雷吉艾斯","379":"雷吉斯奇鲁","380":"拉帝亚斯","381":"拉帝欧斯","382":"盖欧卡","383":"固拉多","384":"烈空坐","385":"基拉祈","386":"代欧奇希斯","387":"草苗龟","388":"树林龟","389":"土台龟","390":"小火焰猴","391":"猛火猴","392":"烈焰猴","393":"波加曼","394":"波皇子","395":"帝王拿波","396":"姆克儿","397":"姆克鸟","398":"姆克鹰","399":"大牙狸","400":"大尾狸","401":"圆法师","402":"音箱蟀","403":"小猫怪","404":"勒克猫","405":"伦琴猫","406":"含羞苞","407":"罗丝雷朵","408":"头盖龙","409":"战槌龙","410":"盾甲龙","411":"护城龙","412":"结草儿","413":"结草贵妇","414":"绅士蛾","415":"三蜜蜂","416":"蜂女王","417":"帕奇利兹","418":"泳圈鼬","419":"浮潜鼬","420":"樱花宝","421":"樱花儿","422":"无壳海兔","423":"海兔兽","424":"双尾怪手","425":"飘飘球","426":"随风球","427":"卷卷耳","428":"长耳兔","429":"梦妖魔","430":"乌鸦头头","431":"魅力喵","432":"东施喵","433":"铃铛响","434":"臭鼬噗","435":"坦克臭鼬","436":"铜镜怪","437":"青铜钟","438":"盆才怪","439":"魔尼尼","440":"小福蛋","441":"聒噪鸟","442":"花岩怪","443":"圆陆鲨","444":"尖牙陆鲨","445":"烈咬陆鲨","446":"小卡比兽","447":"利欧路","448":"路卡利欧","449":"沙河马","450":"河马兽","451":"钳尾蝎","452":"龙王蝎","453":"不良蛙","454":"毒骷蛙","455":"尖牙笼","456":"荧光鱼","457":"霓虹鱼","458":"小球飞鱼","459":"雪笠怪","460":"暴雪王","461":"玛狃拉","462":"自爆磁怪","463":"大舌舔","464":"超甲狂犀","465":"巨蔓藤","466":"电击魔兽","467":"鸭嘴炎兽","468":"波克基斯","469":"远古巨蜓","470":"叶伊布","471":"冰伊布","472":"天蝎王","473":"象牙猪","474":"多边兽乙型","475":"艾路雷朵","476":"大朝北鼻","477":"黑夜魔灵","478":"雪妖女","479":"洛托姆","480":"由克希","481":"艾姆利多","482":"亚克诺姆","483":"帝牙卢卡","484":"帕路奇亚","485":"席多蓝恩","486":"雷吉奇卡斯","487":"骑拉帝纳","488":"克雷色利亚","489":"霏欧纳","490":"玛纳霏","491":"达克莱伊","492":"谢米","493":"阿尔宙斯","494":"比克提尼","495":"藤藤蛇","496":"青藤蛇","497":"君主蛇","498":"暖暖猪","499":"炒炒猪","500":"炎武王","501":"水水獭","502":"双刃丸","503":"大剑鬼","504":"探探鼠","505":"步哨鼠","506":"小约克","507":"哈约克","508":"长毛狗","509":"扒手猫","510":"酷豹","511":"花椰猴","512":"花椰猿","513":"爆香猴","514":"爆香猿","515":"冷水猴","516":"冷水猿","517":"食梦梦","518":"梦梦蚀","519":"豆豆鸽","520":"咕咕鸽","521":"高傲雉鸡","522":"斑斑马","523":"雷电斑马","524":"石丸子","525":"地幔岩","526":"庞岩怪","527":"滚滚蝙蝠","528":"心蝙蝠","529":"螺钉地鼠","530":"龙头地鼠","531":"差不多娃娃","532":"搬运小匠","533":"铁骨土人","534":"修建老匠","535":"圆蝌蚪","536":"蓝蟾蜍","537":"蟾蜍王","538":"投摔鬼","539":"打击鬼","540":"虫宝包","541":"宝包茧","542":"保姆虫","543":"百足蜈蚣","544":"车轮球","545":"蜈蚣王","546":"木棉球","547":"风妖精","548":"百合根娃娃","549":"裙儿小姐","550":"野蛮鲈鱼","551":"黑眼鳄","552":"混混鳄","553":"流氓鳄","554":"火红不倒翁","555":"达摩狒狒","556":"沙铃仙人掌","557":"石居蟹","558":"岩殿居蟹","559":"滑滑小子","560":"头巾混混","561":"象征鸟","562":"哭哭面具","563":"迭失棺","564":"原盖海龟","565":"肋骨海龟","566":"始祖小鸟","567":"始祖大鸟","568":"破破袋","569":"灰尘山","570":"索罗亚","571":"索罗亚克","572":"泡沫栗鼠","573":"奇诺栗鼠","574":"哥德宝宝","575":"哥德小童","576":"哥德小姐","577":"单卵细胞球","578":"双卵细胞球","579":"人造细胞卵","580":"鸭宝宝","581":"舞天鹅","582":"迷你冰","583":"多多冰","584":"双倍多多冰","585":"四季鹿","586":"萌芽鹿","587":"电飞鼠","588":"盖盖虫","589":"骑士蜗牛","590":"哎呀球菇","591":"败露球菇","592":"轻飘飘","593":"胖嘟嘟","594":"保姆曼波","595":"电电虫","596":"电蜘蛛","597":"种子铁球","598":"坚果哑铃","599":"齿轮儿","600":"齿轮组","601":"齿轮怪","602":"麻麻小鱼","603":"麻麻鳗","604":"麻麻鳗鱼王","605":"小灰怪","606":"大宇怪","607":"烛光灵","608":"灯火幽灵","609":"水晶灯火灵","610":"牙牙","611":"斧牙龙","612":"双斧战龙","613":"喷嚏熊","614":"冻原熊","615":"几何雪花","616":"小嘴蜗","617":"敏捷虫","618":"泥巴鱼","619":"功夫鼬","620":"师父鼬","621":"赤面龙","622":"泥偶小人","623":"泥偶巨人","624":"驹刀小兵","625":"劈斩司令","626":"爆炸头水牛","627":"毛头小鹰","628":"勇士雄鹰","629":"秃鹰丫头","630":"秃鹰娜","631":"熔蚁兽","632":"铁蚁","633":"单首龙","634":"双首暴龙","635":"三首恶龙","636":"燃烧虫","637":"火神蛾","638":"勾帕路翁","639":"代拉基翁","640":"毕力吉翁","641":"龙卷云","642":"雷电云","643":"莱希拉姆","644":"捷克罗姆","645":"土地云","646":"酋雷姆","647":"凯路迪欧","648":"美洛耶塔","649":"盖诺赛克特","650":"哈力栗","651":"胖胖哈力","652":"布里卡隆","653":"火狐狸","654":"长尾火狐","655":"妖火红狐","656":"呱呱泡蛙","657":"呱头蛙","658":"甲贺忍蛙","659":"掘掘兔","660":"掘地兔","661":"小箭雀","662":"火箭雀","663":"烈箭鹰","664":"粉蝶虫","665":"粉蝶蛹","666":"彩粉蝶","667":"小狮狮","668":"火炎狮","669":"花蓓蓓","670":"花叶蒂","671":"花洁夫人","672":"坐骑小羊","673":"坐骑山羊","674":"顽皮熊猫","675":"霸道熊猫","676":"多丽米亚","677":"妙喵","678":"超能妙喵","679":"独剑鞘","680":"双剑鞘","681":"坚盾剑怪","682":"粉香香","683":"芳香精","684":"绵绵泡芙","685":"胖甜妮","686":"好啦鱿","687":"乌贼王","688":"龟脚脚","689":"龟足巨铠","690":"垃垃藻","691":"毒藻龙","692":"铁臂枪虾","693":"钢炮臂虾","694":"伞电蜥","695":"光电伞蜥","696":"宝宝暴龙","697":"怪颚龙","698":"冰雪龙","699":"冰雪巨龙","700":"仙子伊布","701":"摔角鹰人","702":"咚咚鼠","703":"小碎钻","704":"黏黏宝","705":"黏美儿","706":"黏美龙","707":"钥圈儿","708":"小木灵","709":"朽木妖","710":"南瓜精","711":"南瓜怪人","712":"冰宝","713":"冰岩怪","714":"嗡蝠","715":"音波龙","716":"哲尔尼亚斯","717":"伊裴尔塔尔","718":"基格尔德","719":"蒂安希","720":"胡帕","721":"波尔凯尼恩","35101":"飘浮泡泡·晴天","35102":"飘浮泡泡·雨天","35103":"飘浮泡泡·雪云","38601":"代欧奇希斯·攻击","38602":"代欧奇希斯·防御","38603":"代欧奇希斯·速度","41201":"结草儿·沙土","41202":"结草儿·垃圾","41301":"结草贵妇·沙土","41302":"结草贵妇·垃圾","42201":"无壳海兔·东海","42301":"海兔兽·东海","48701":"骑拉帝纳·起源","49201":"谢米·天空","64601":"酋雷姆·暗黑","64602":"酋雷姆·焰白","64101":"龙卷云·灵兽","64201":"雷电云·灵兽","64501":"土地云·灵兽","64801":"美洛耶塔·舞步","47901":"洛托姆·加热","47902":"洛托姆·清洗","47903":"洛托姆·结冰","47904":"洛托姆·旋转","47905":"洛托姆·切割","49301":"阿尔宙斯·火","49302":"阿尔宙斯·水","49303":"阿尔宙斯·草","49304":"阿尔宙斯·电","49305":"阿尔宙斯·冰","49306":"阿尔宙斯·格斗","49307":"阿尔宙斯·毒","49308":"阿尔宙斯·地面","49309":"阿尔宙斯·飞行","49310":"阿尔宙斯·超能力","49311":"阿尔宙斯·虫","49312":"阿尔宙斯·岩石","49313":"阿尔宙斯·幽灵","49314":"阿尔宙斯·龙","49315":"阿尔宙斯·恶","49316":"阿尔宙斯·钢","70031":"超级妙蛙花","70061":"超级喷火龙X","70062":"超级喷火龙Y","70091":"超级水箭龟","70151":"超级大针蜂","70181":"超级大比鸟","70651":"超级胡地","70801":"超级呆壳兽","70941":"超级耿鬼","71151":"超级袋兽","71271":"超级凯罗斯","71301":"超级暴鲤龙","71421":"超级化石翼龙","71811":"超级电龙","72081":"超级大钢蛇","72121":"超级巨钳螳螂","72141":"超级赫拉克罗斯","72291":"超级黑鲁加","72481":"超级班基拉斯","72541":"超级蜥蜴王","72571":"超级火焰鸡","72601":"超级巨沼怪","72821":"超级沙奈朵","73021":"超级勾魂眼","73031":"超级大嘴娃","73061":"超级波士可多拉","73081":"超级恰雷姆","73101":"超级雷电兽","73191":"超级巨牙鲨","73231":"超级喷火驼","73341":"超级七夕青鸟","73541":"超级诅咒娃娃","73591":"超级阿勃梭鲁","73621":"超级冰鬼护","73731":"超级暴飞龙","73761":"超级巨金怪","74281":"超级长耳兔","74451":"超级烈咬陆鲨","74481":"超级路卡利欧","74601":"超级暴雪王","74751":"超级艾路雷朵","75311":"超级差不多娃娃","49317":"阿尔宙斯·妖精"};
+const THEMES={flooded:'水淹洞穴',volcanic:'火山洞穴',crystal:'水晶洞穴',dark:'黑暗洞穴',ancient:'远古洞穴',galleries:'地下长廊',lush:'繁茂洞穴',industrial:'工业洞穴',frozen:'冰封洞穴',ossuary:'骸骨洞穴',hideout:'隐秘巢穴',meteor:'陨石洞穴'};
+const ITEMS={'rare-candy':'神奇糖果','exp-candy-s':'经验糖果 S','exp-candy-m':'经验糖果 M','exp-candy-xl':'经验糖果 XL','exp-candy-big':'大型经验糖果','fire-stone':'火之石','water-stone':'水之石','thunder-stone':'雷之石','leaf-stone':'叶之石','moon-stone':'月之石','sun-stone':'日之石','shiny-stone':'光之石','dusk-stone':'暗之石','dawn-stone':'觉醒之石','ice-stone':'冰之石','kings-rock':'王者之证','metal-coat':'金属膜','dragon-scale':'龙之鳞片','prism-scale':'美丽鳞片','deep-sea-tooth':'深海之牙','deep-sea-scale':'深海鳞片','oval-stone':'浑圆之石','protector':'护具','electirizer':'电力增幅器','magmarizer':'熔岩增幅器','reaper-cloth':'灵界之布','razor-claw':'锐利之爪','razor-fang':'锐利之牙','cheri-berry':'樱子果','pinap-berry':'凤梨果','lansat-berry':'兰萨果','golden-razz-berry':'金色蔓莓果','nanab-berry':'蕉香果','enigma-berry':'谜芝果','bluk-berry':'墨莓果','starf-berry':'星桃果'};
+const PLATE_NAMES={fire:'火球石板',water:'水滴石板',grass:'碧绿石板',electric:'雷电石板',ice:'冰柱石板',fighting:'拳头石板',poison:'剧毒石板',ground:'大地石板',flying:'蓝天石板',psychic:'神奇石板',bug:'玉虫石板',rock:'岩石石板',ghost:'妖怪石板',dragon:'龙之石板',dark:'恶颜石板',steel:'钢铁石板',fairy:'妖精石板'};
+const BANDS=[1,25,50,75,100,150,200],FIGHT=[100,150,200,250,300,350,350],MONEY=[150,300,450,600,800,1000,1000],SHARDS=[1,1,1,1,2,2,2],GUARD_SHARDS=[1,1,1,1,2,3,3];
+const WALL={25:28000,50:25000,75:22000,100:18000,150:10000},BONUS={50:1.05,75:1.1,100:1.15,150:1.3};
+const STEP_MS=2800;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monName=m=>MON_NAMES[Number(m?.id)]||('宝可梦 #'+(Number(m?.id)||'?'));
+const dateLabel=ts=>Number.isFinite(Number(ts))&&Number(ts)>0?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(Number(ts)):'未知';
+function duration(ms){if(!Number.isFinite(ms))return'未知';const min=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(min/60),d=Math.floor(h/24);return d?d+'天 '+h%24+'小时 '+min%60+'分':h?h+'小时 '+min%60+'分':min+' 分钟'}
+function emptyLoot(){return{money:0,shards:0,geodes:[0,0,0,0,0],items:{},plates:[],fossils:[],miles:[],byFloor:[],converted:0}}
+function sumLoot(dst,src){dst.money+=src.money;dst.shards+=src.shards;for(let i=0;i<5;i++)dst.geodes[i]+=src.geodes[i];for(const [k,v] of Object.entries(src.items))dst.items[k]=(dst.items[k]||0)+v;dst.plates.push(...src.plates);dst.fossils.push(...src.fossils);dst.miles.push(...src.miles);dst.converted+=src.converted;return dst}
+function progressAt(run,ts){
+ if(!Number.isFinite(Number(run.start)))return 0;
+ const ticks=(ts-run.start)/STEP_MS;let n=0;
+ while(n<run.marks.length&&Number(run.marks[n])<=ticks)n++;
+ return Math.min(n,run.validFloor);
+}
+function expeditionPlans(save){
+ const u=save.under||{},slots=Array.isArray(u.slots)?u.slots:[],now=Date.now();
+ // Claim order default: recalled/ended first, then scheduled finish. This determines duplicate plate/milestone attribution.
+ const runs=slots.filter(x=>x&&typeof x==='object').map((slot,index)=>{
+  const res=slot.res||{},from=Math.max(1,count(slot.from)||1),marks=Array.isArray(res.at)?res.at:[],rawFloor=Math.min(1000,count(res.floors));
+  let validFloor=Math.min(rawFloor,marks.length);
+  const minTime=f=>Math.floor(.83+(f>=250?5000:(WALL[from]??30000))/STEP_MS);
+  for(let f=from;f<=validFloor;f++){const diff=Number(marks[f-1])-(f>from?Number(marks[f-2]):0);if(!(diff>=minTime(f))){validFloor=f-1;break}}
+  const start=Number(slot.start),end=Number(slot.end),recalled=slot.recalled!=null&&Number.isFinite(Number(slot.recalled))?Number(slot.recalled):null;
+  const run={index,slot,res,from,marks,rawFloor,validFloor,start,end,recalled,hasLoot:Array.isArray(res.loot),loot:emptyLoot()};
+  run.target=recalled!==null?progressAt(run,recalled):validFloor;
+  run.team=Array.isArray(slot.mons)?slot.mons.filter(Boolean):[];
+  run.order=recalled??(Number.isFinite(end)?end:now);
+  run.warnings=[];
+  if(rawFloor!==validFloor)run.warnings.push('存档中的楼层时间校验后由 '+rawFloor+' 层修正为 '+validFloor+' 层');
+  if(!run.hasLoot||res.loot.length<run.target)run.warnings.push('存档缺少完整奖励数据，收益仅显示可读取部分');
+  return run
+ }).sort((a,b)=>a.order-b.order||a.index-b.index);
+ const heldPlate=new Set(Object.keys(u.plates||{}).filter(k=>u.plates[k]));
+ const mons=[...(Array.isArray(save.mons)?save.mons:[]),...(save.pension?.mons||[]).map(z=>z.mon||z),...slots.flatMap(z=>z?.mons||[])];
+ for(const m of mons){const p=ARCEUS[Number(m?.id)-49301];if(p)heldPlate.add(p)}
+ const miles=new Set(Object.keys(u.miles||{}).filter(k=>u.miles[k]).map(Number));
+ const all=emptyLoot();
+ for(const run of runs){
+  const {slot,res,from,target,loot}=run;
+  if(!run.hasLoot)continue;
+  const mult=(BONUS[from]||1)*(slot.lm===1.2?1.2:1),maxRolls=mult>1?4:2;
+  for(let f=from;f<=Math.min(target,res.loot.length);f++){
+   const entries=res.loot[f-1];if(!Array.isArray(entries))continue;
+   let band=0;for(let i=0;i<BANDS.length;i++)if(f>=BANDS[i])band=i;
+   let fight=false,guardShard=false,normalRoll=0,guardRoll=0;
+   const detail=[];
+   for(const a of entries){if(!a||typeof a!=='object')continue;const g=!!a.guard;if(g&&f%10!==0)continue;const n=Number(a.n),scale=g?3:1,allowed=(base)=>n===Math.floor(base*mult)||n===Math.ceil(base*mult);
+    if(!g&&!fight&&a.k==='money'&&allowed(FIGHT[band])){fight=true;loot.money+=n;continue}
+    if(g&&!guardShard&&a.k==='shards'&&allowed(GUARD_SHARDS[band])){guardShard=true;loot.shards+=n;continue}
+    if((g?guardRoll:normalRoll)>=maxRolls)continue;
+    let label=null;
+    if(a.k==='money'&&n===MONEY[band]*scale){loot.money+=n;label='金币 +'+fmt(n)}
+    else if(a.k==='shards'&&n===SHARDS[band]*scale){loot.shards+=n;label='碎片 +'+fmt(n)}
+    else if(a.k==='geode'&&Number.isInteger(a.t)&&a.t>=0&&a.t<5){loot.geodes[a.t]++;label=T[a.t]+'晶洞'}
+    else if(a.k==='item'&&typeof a.id==='string'&&Object.hasOwn(ITEMS,a.id)){loot.items[a.id]=(loot.items[a.id]||0)+1;label=ITEMS[a.id]}
+    else if(a.k==='plate'&&Object.hasOwn(PLATE_NAMES,a.type)&&Number.isInteger(a.t)&&a.t>=0&&a.t<5){
+     if(heldPlate.has(a.type)){loot.geodes[a.t]++;loot.converted++;label='重复'+PLATE_NAMES[a.type]+' → '+T[a.t]+'晶洞'}
+     else{heldPlate.add(a.type);loot.plates.push(a.type);label=PLATE_NAMES[a.type]}
+    }else if(a.k==='fossil'&&isValidFossil(a,save)){loot.fossils.push({id:a.id,lv:a.lv,reg:a.reg,floor:f});label=(MON_NAMES[a.id]||('化石 #'+a.id))+' Lv.'+a.lv}
+    if(label!==null){if(g)guardRoll++;else normalRoll++;if(a.k!=='money'&&a.k!=='shards')detail.push(label)}
+   }
+   if(detail.length)loot.byFloor.push({floor:f,items:detail})
+  }
+  // First claimed expedition reaching a milestone awards it once. 
+  for(const f of [100,150,200])if(target>=f&&!miles.has(f)){miles.add(f);loot.miles.push(f);if(f!==150)loot.geodes[3]++}
+  const friendBonus=Number(slot.fb);if(friendBonus>0&&friendBonus<=.5){
+   const expected=v=>Math.round(v*(1+friendBonus));loot.money=expected(loot.money);loot.shards=expected(loot.shards);
+   for(const id in loot.items)loot.items[id]=expected(loot.items[id]);
+   run.warnings.push('好友战利品加成 +'+Math.round(friendBonus*100)+'%（金币、碎片、普通道具按期望四舍五入；游戏实际结算随机取整，晶洞数量不受影响）');
+  }
+  sumLoot(all,loot)
+ }
+ return{runs,all}
+}
+let expChoice=-1,expedition=null;
+const scopeLabel=r=>r.inStock?'库存内':r.inPending?'预计待领取':'需获得晶洞';
+function progressInfo(run,now=Date.now()){
+ const recall=run.recalled!==null,done=recall||Number.isFinite(run.end)&&now>=run.end;
+ const floor=recall?run.target:done?run.validFloor:progressAt(run,now);
+ return{floor,status:recall?'已召回':done?'预计可领取':'探险中',time:recall?'已召回':done?'可领取':duration(run.end-now),pct:run.validFloor===0?0:Math.max(0,Math.min(100,(Math.max(0,floor-run.from+1)/Math.max(1,run.validFloor-run.from+1))*100))}
+}
+function refreshExpeditionClock(){
+ if(!expedition)return;for(const run of expedition.runs){const x=progressInfo(run),b=$('exp-stat-'+run.index),p=$('exp-pct-'+run.index);if(b)b.textContent=x.status+' · 已完成 '+fmt(x.floor)+' 层 · '+x.time;if(p)p.style.width=x.pct+'%'}
+}
+const itemList=loot=>Object.entries(loot.items).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span class="reward-chip">'+esc(ITEMS[k]||k)+' <b>× '+fmt(v)+'</b></span>').join('');
+function showExpedition(){
+ const runs=expedition.runs;const total=expedition.all;
+ $('expCount').textContent=runs.length?runs.length+' 支队伍 · 预计产出':'无已派遣队伍';
+ $('expCards').innerHTML=runs.length?'<button class="exp-card" data-exp="-1" aria-pressed="'+(expChoice===-1)+'"><span class="exp-name">全部探险</span><strong>'+fmt(runs.length)+' 支队伍</strong><small>汇总未领取预计奖励</small></button>'+runs.map(run=>{
+  const p=progressInfo(run),team=run.team.map(m=>esc(monName(m))+(m.shiny?' ✦':'')).join('、')||'队伍资料缺失';
+  return '<button class="exp-card" data-exp="'+run.index+'" aria-pressed="'+(expChoice===run.index)+'"><span class="exp-name">队伍 '+(run.index+1)+' · '+esc(THEMES[run.slot.theme]||run.slot.theme||'未知地形')+'</span><strong>预计 '+fmt(run.target)+' 层</strong><span class="exp-names">'+team+'</span><small id="exp-stat-'+run.index+'">'+p.status+' · 已完成 '+fmt(p.floor)+' 层 · '+p.time+'</small><div class="exp-progress"><div id="exp-pct-'+run.index+'" style="width:'+p.pct+'%"></div></div></button>'
+ }).join(''):'<div class="exp-empty">存档中没有正在进行或尚未领取的探险。先在游戏内派出宝可梦，再重新导入存档，即可查看这次探险的预计结果。</div>';
+ $('expCards').querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{expChoice=Number(b.dataset.exp);showExpedition()});
+ const selected=runs.find(x=>x.index===expChoice),loot=selected?selected.loot:total;
+ $('expDetail').hidden=!runs.length;
+ $('expOverview').innerHTML='<div class="metric"><small>预计金币</small><b>'+fmt(loot.money)+'</b></div><div class="metric"><small>预计碎片</small><b>'+fmt(loot.shards)+'</b></div><div class="metric"><small>预计晶洞</small><b>'+fmt(loot.geodes.reduce((a,b)=>a+b,0))+'</b></div>';
+ $('expGeodes').innerHTML=T.map((t,i)=>'<button type="button" class="exp-geode" data-geode="'+i+'" '+(total.geodes[i]===0?'disabled':'')+'><span class="tier-title"><i class="tier-dot" style="--c:'+C[i]+'"></i>'+t+'晶洞</span><b>+'+fmt(loot.geodes[i])+'</b><small>全部队伍 +'+fmt(total.geodes[i])+'</small></button>').join('');
+ $('expGeodes').querySelectorAll('[data-geode]').forEach(b=>b.onclick=()=>jumpToForecast(Number(b.dataset.geode)));
+ $('expInfo').innerHTML=selected?'<span>起始层：'+fmt(selected.from)+' 层</span><span>预计最终完成：'+fmt(selected.target)+' 层</span><span>预计结束（北京时间）：'+dateLabel(selected.end)+'</span>':'<span>按预计结束时间排序并汇总所有未领取队伍。重复石板和首次里程碑只计算一次。</span>';
+ $('expWarnings').textContent=selected?selected.warnings.join('；'):runs.flatMap(r=>r.warnings.map(w=>'队伍 '+(r.index+1)+'：'+w)).join('；');
+ $('expItems').innerHTML=itemList(loot)||'<span class="muted">无</span>';
+ $('expPlates').innerHTML=loot.plates.length?loot.plates.map(t=>'<span class="reward-chip">'+esc(PLATE_NAMES[t])+'</span>').join(''):'<span class="muted">无</span>';
+ $('expFossils').innerHTML=loot.fossils.length?loot.fossils.map(f=>'<span class="reward-chip">'+esc(MON_NAMES[f.id]||('化石 #'+f.id))+' · Lv.'+fmt(f.lv)+'</span>').join(''):'<span class="muted">无</span>';
+ $('expMilestones').innerHTML=loot.miles.length?loot.miles.map(f=>'<span class="reward-chip">'+f+' 层：'+(f===150?'头像框':'传说晶洞 × 1')+'</span>').join(''):'<span class="muted">无</span>';
+ $('expConverted').textContent=loot.converted?'预计 '+fmt(loot.converted)+' 个重复石板转换为晶洞（已计入数量）。':'';
+ $('expXP').innerHTML=selected?selected.team.map(m=>'<div class="xp-row"><span>'+esc(monName(m))+(m.shiny?' ✦':'')+(m.lent?' · 好友借用':'')+' · Lv.'+fmt(count(m.level))+' · 阶 '+fmt(count(m.rank))+'</span><b>+'+fmt((m.lent||String(m.uid).startsWith('f:')?0:count(selected.res.xp?.[m.uid]?.[selected.target-1])))+' XP</b></div>').join(''):'<span class="muted">选择单个队伍查看每只宝可梦的预计经验。</span>';
+ $('expFloor').hidden=!selected;$('expFloorRows').innerHTML=selected?selected.loot.byFloor.map(x=>'<tr><td>'+fmt(x.floor)+'</td><td>'+x.items.map(esc).join(' · ')+'</td></tr>').join('')||'<tr><td colspan="2">暂无特殊掉落</td></tr>':'';
+}
+function jumpToForecast(t){
+ $('source').value=String(t);$('scope').value='pending';$('type').value='';$('quality').value='';onlyMega=false;
+ $('scan').value=Math.min(50000,Math.max(Number($('scan').value)||5000,state.stock[t]+state.pending[t]));update();window.hubCrystalView('open');try{parent.location.hash='crystal-open'}catch{}
+}
+
+// Local read-only calculation, using the game's fossil reward table and its independent counter.
+const FOSSIL_SPEC={138:['kanto',30],140:['kanto',30],142:['kanto',30],345:['hoenn',38],347:['hoenn',38],408:['sinnoh',15],410:['sinnoh',15],564:['unova',25,565],566:['unova',25,567],696:['kalos',26,697],698:['kalos',26,699]};
+const DEX_RANGE={kanto:[1,151],hoenn:[252,386],sinnoh:[387,493],unova:[494,649],kalos:[650,721]};
+const DEX_FORMS={"351":[35101,35102,35103],"386":[38601,38602,38603],"412":[41201,41202],"413":[41301,41302],"422":[42201],"423":[42301],"487":[48701],"492":[49201],"646":[64601,64602],"641":[64101],"642":[64201],"645":[64501],"648":[64801],"720":[72001],"521":[52101],"592":[59201],"593":[59301],"668":[66801],"678":[67801],"669":[66901,66902,66903,66904],"670":[67001,67002,67003,67004],"671":[67101,67102,67103,67104],"710":[71001,71002,71003],"711":[71101,71102,71103],"666":[66601,66602,66603,66604,66605,66606,66607,66608,66609,66610,66611,66612,66613,66614,66615,66616,66617,66618,66619],"676":[67601,67602,67603,67604,67605,67606,67607,67608,67609],"172":[17201],"421":[42101],"550":[55001],"555":[55501],"681":[68101],"201":[20101,20102,20103,20104,20105,20106,20107,20108,20109,20110,20111,20112,20113,20114,20115,20116,20117,20118,20119,20120,20121,20122,20123,20124,20125,20126,20127],"479":[47901,47902,47903,47904,47905],"493":[49301,49302,49303,49304,49305,49306,49307,49308,49309,49310,49311,49312,49313,49314,49315,49316,49317],"585":[58501,58502,58503],"586":[58601,58602,58603],"649":[64901,64902,64903,64904]};
+const FOSSIL_RATE=1/2048;
+let fossilData=null,fossilRows=[];
+function isValidFossil(a,save){
+ const spec=FOSSIL_SPEC[a.id];if(!spec||a.reg!==spec[0]||a.lv!==spec[1])return false;
+ const reg=REGIONS.find(r=>r[0]===a.reg),unlocked=save.adv?.unlocked;
+ if(Number.isFinite(unlocked)&&reg&&unlocked<reg[3])return false;
+ if(spec[2]&&save.dex&&!(save.dex[a.id]||save.dex[spec[2]]))return false;
+ return true
+}
+function fossilRate(reg,dex){
+ const range=DEX_RANGE[reg];if(!range||!dex)return null;
+ for(let id=range[0];id<=range[1];id++)if(!dex.has(id)&&!(DEX_FORMS[id]||[]).some(x=>dex.has(x)))return FOSSIL_RATE;
+ return 2*FOSSIL_RATE
+}
+function scanFossils(seed,k,n=50000){
+ let base=null,boost=null;for(let i=0;i<n&&(base===null||boost===null);i++){
+  const r=roll(seed,'fossil',k+i);if(boost===null&&r<2*FOSSIL_RATE)boost=i+1;if(base===null&&r<FOSSIL_RATE)base=i+1
+ }return{base,boost}
+}
+function initFossils(save){
+ const n=Number.isFinite(save.fossilN)?save.fossilN:0;
+ fossilData={counter:n,dex:save.dex&&typeof save.dex==='object'?new Set(Object.keys(save.dex).filter(k=>save.dex[k]).map(Number)):null,scan:scanFossils(state.seed,n)};
+ $('fossilFirst').innerHTML='<option value="default">按预计结束顺序</option>'+expedition.runs.map(r=>'<option value="'+r.index+'">队伍 '+(r.index+1)+' 优先领取</option>').join('');
+ $('fossilFirst').value='default';$('fossilMode').value='full';$('fossilOnly').checked=false;$('fossilCutoff').value='';$('fossilMode').disabled=true;
+ updateFossils()
+}
+function fossilCutoff(run,mode,requested,now=Date.now()){
+ if(!run)return 0;
+ const p=progressInfo(run,now);
+ if(mode==='now')return Math.min(run.target,p.floor);
+ if(mode==='custom')return Math.max(0,Math.min(run.target,Number.isFinite(requested)?Math.floor(requested):run.target));
+ return run.target
+}
+function forecastFossils(data,runs,first,mode,requested,now=Date.now()){
+ const order=runs.slice(),idx=order.findIndex(r=>r.index===first);
+ if(idx>=0)order.unshift(order.splice(idx,1)[0]);
+ const dex=data.dex?new Set(data.dex):null,result=[];let k=data.counter;
+ for(const run of order){
+  const cutoff=run.index===first?fossilCutoff(run,mode,requested,now):run.target;
+  for(const f of run.loot.fossils){
+   if(f.floor>cutoff)continue;
+   const rate=fossilRate(f.reg,dex),r=roll(state.seed,'fossil',k);
+   const status=r<FOSSIL_RATE?'shiny':rate===null&&r<2*FOSSIL_RATE?'possible':rate!==null&&r<rate?'shiny':'normal';
+   result.push({...f,team:run.index,k,offset:k-data.counter+1,rate,roll:r,status,reached:progressInfo(run,now).floor>=f.floor,at:run.start+Number(run.marks[f.floor-1])*STEP_MS});
+   if(dex)dex.add(f.id);k++
+  }
+ }return result
+}
+function renderFossilRows(){
+ if(!fossilData)return;
+ const now=Date.now(),seen=$('fossilOnly').checked?fossilRows.filter(x=>x.status!=='normal'):fossilRows;
+ $('fossilRows').innerHTML=seen.length?seen.map(f=>{
+  const run=expedition.runs.find(r=>r.index===f.team),reached=run&&progressInfo(run,now).floor>=f.floor;
+  const stateLabel=f.status==='shiny'?'<span class="fossil-shiny">✦ 闪光候选</span>':f.status==='possible'?'<span class="badge">可能闪光</span>':'<span class="muted">普通</span>';
+  const when=reached?'已达到，可撤离领取':(Number.isFinite(f.at)?dateLabel(f.at):'时间未知');
+  return '<tr class="'+(f.status==='shiny'?'fossil-hit':'')+'"><td>队伍 '+(f.team+1)+'</td><td>'+esc(MON_NAMES[f.id]||'#'+f.id)+'<small class="fossil-sub">Lv.'+fmt(f.lv)+' · '+esc(REGIONS.find(r=>r[0]===f.reg)?.[1]||f.reg)+'</small></td><td>'+fmt(f.floor)+' 层<small class="fossil-sub">'+esc(when)+'</small></td><td>第 '+fmt(f.offset)+' 只<small class="fossil-sub">K = '+fmt(f.k)+'</small></td><td>'+(f.rate===null?'图鉴未知':f.rate===FOSSIL_RATE?'1/2048':'1/1024')+'</td><td>'+stateLabel+'</td></tr>'
+ }).join(''):'<tr><td colspan="6" class="muted">'+($('fossilOnly').checked?'当前方案没有闪光候选':'当前方案没有可读取的化石奖励')+'</td></tr>';
+}
+function updateFossils(){
+ if(!fossilData||!expedition)return;
+ const first=$('fossilFirst').value==='default'?null:Number($('fossilFirst').value),run=expedition.runs.find(r=>r.index===first);
+ $('fossilMode').disabled=!run;
+ if(!run)$('fossilMode').value='full';
+ const mode=$('fossilMode').value;
+ $('fossilCustom').hidden=mode!=='custom'||!run;
+ let requested=Number($('fossilCutoff').value);
+ if(run){
+  $('fossilCutoff').max=run.target;
+  if($('fossilCutoff').value==='')requested=run.target;
+  requested=Math.max(0,Math.min(run.target,Math.floor(requested)||0));
+  if(mode==='custom')$('fossilCutoff').value=requested;
+ }
+ fossilRows=forecastFossils(fossilData,expedition.runs,first,mode,requested);
+ const shiny=fossilRows.filter(x=>x.status==='shiny'),possible=fossilRows.filter(x=>x.status==='possible'),hit=shiny[0],next=x=>x===null?'未找到':'第 '+fmt(x)+' 只';
+ $('fossilState').textContent='当前 K = '+fmt(fossilData.counter);
+ $('fossilMetrics').innerHTML='<div class="metric"><small>普通图鉴 · 下次闪光</small><b>'+next(fossilData.scan.base)+'</b><em>基础概率 1/2048</em></div><div class="metric"><small>所属地区图鉴完成 · 下次闪光</small><b>'+next(fossilData.scan.boost)+'</b><em>图鉴奖励概率 1/1024</em></div><div class="metric"><small>当前领取方案 · 闪光候选</small><b>'+fmt(shiny.length)+' / '+fmt(fossilRows.length)+'</b><em>闪光候选 / 预计化石'+(possible.length?' · '+possible.length+' 只待图鉴确认':'')+'</em></div>';
+ $('fossilHint').textContent=hit?'本方案首个闪光候选：队伍 '+(hit.team+1)+' · '+(MON_NAMES[hit.id]||'#'+hit.id)+' · 第 '+fmt(hit.floor)+' 层。按本方案的顺序领取，完成该层后即可撤离。':possible.length?'当前有可能闪光的化石，但存档缺少地区图鉴信息，无法确认是否满足双倍概率。':'本方案暂无闪光候选。可切换预计领取顺序，或等待下一次探险再导入存档。';
+ if(!fossilData.dex)$('fossilHint').textContent+=' 缺少图鉴信息时仅标记基础概率内的确定候选。';
+ renderFossilRows()
+}
+function tickFossils(){
+ if(!fossilData)return;
+ if($('fossilMode').value==='now')updateFossils();else renderFossilRows()
+}
+$('fossilFirst').onchange=()=>{$('fossilMode').value='full';$('fossilCutoff').value='';updateFossils()};
+$('fossilMode').onchange=()=>{updateFossils()};
+$('fossilCutoff').onchange=()=>{updateFossils()};
+$('fossilOnly').onchange=()=>{renderFossilRows()};
+
+function buildState(save){
+ const seed=String(save.trainer?.since??'')+':'+String(save.trainer?.id??'');if(seed===':'||seed.startsWith(':')||seed.endsWith(':'))throw Error('没有有效训练家种子');
+ const u=save.under||{},adv=save.adv||{},badges=new Set(adv.badges||[]),unlocked=count(adv.unlocked);
+ const done=REGIONS.filter(r=>badges.has(r[2])||unlocked>r[4]);
+ // Only if no region is completed, use available unlocked regions, mirroring the source.
+ const regions=done.length?done:REGIONS.filter(r=>r[0]==='kanto'||unlocked>=r[3]);
+ const pools=Array.from({length:5},()=>[]);
+ for(const r of regions){for(let t=0;t<4;t++)for(const type of REGION_POOLS[r[0]][t])if(!pools[t].includes(type))pools[t].push(type)}
+ pools[4]=REGION_POOLS.supreme.slice();
+ const boxed=Array.isArray(save.mons)?save.mons:[];
+ const mons=[...boxed,...(save.pension?.mons||[]).map(z=>z.mon||z),...(u.slots||[]).flatMap(z=>z.mons||[])];
+ for(const m of mons){const type=ARCEUS[Number(m?.id)-49301];if(type&&!pools[3].includes(type))pools[3].push(type)}
+ const has=(key,v)=>Array.isArray(save.mega?.[v?'s':'g']?.[key])&&save.mega[v?'s':'g'][key].slice(0,2).reduce((a,b)=>a+count(b),0)>0;
+ return {seed,opened:Array.from({length:5},(_,i)=>count(u.opened?.[i])),stock:Array.from({length:5},(_,i)=>count(u.geodes?.[i])),pending:[0,0,0,0,0],pools,regions,hasUnder:!!save.under,packed:save.fmt===2&&!Array.isArray(save.mons),league:done.some(r=>r[0]==='kalos'),stoneDry:Number.isFinite(u.stoneDry)?u.stoneDry:M.some(([key])=>has(key,false)||has(key,true))?0:count(u.opened?.[4]),mega:M.map(([key,name])=>({key,name,normal:has(key,false),shiny:has(key,true)}))};
+}
+function geodeChance(d){return Math.min(1,.1+Math.max(0,d+2-10)*.025)}
+function predict(st,source,n){
+ const result=[],stones=st.mega.map(x=>({...x}));let dry=st.stoneDry;
+ for(let offset=1;offset<=n;offset++){
+  const k=st.opened[source]+offset-1,R=i=>roll(st.seed,'geode'+source,k,i);let tier=source;
+  for(;tier<3&&R(tier)<UP[tier];)tier++;
+  let actual=tier;while(actual>0&&!st.pools[actual].length)actual--;
+  if(!st.pools[actual].length)break;
+  const type=st.pools[actual][Math.floor(R(9)*st.pools[actual].length)];
+  let mega=null;
+  if(source===4&&st.league){const pool=stones.filter(x=>!(x.normal&&x.shiny));
+   if(pool.length){
+    if(R(20)<geodeChance(dry)){
+     const item=pool[Math.min(pool.length-1,Math.floor(R(21)*pool.length))],shiny=item.normal?true:item.shiny?false:R(22)<.1;
+     mega={key:item.key,name:item.name,shiny};item[shiny?'shiny':'normal']=true;dry=0;
+    }else dry++;
+   }
+  }
+  result.push({offset,k,tier:actual,requestedTier:tier,type,mega,inStock:offset<=st.stock[source],inPending:offset>st.stock[source]&&offset<=st.stock[source]+(st.pending?.[source]||0)});
+ }
+ return result;
+}
+const gemName=r=>r?T[r.tier]+' · '+ZH[r.type]+'系宝石':'无可用奖励';
+function refreshCards(){
+ $('cards').innerHTML=T.map((t,i)=>{
+  const first=predict(state,i,1)[0];return '<button class="crystal" data-tier="'+i+'" aria-pressed="'+(i===chosen)+'"><span class="tier-title"><i class="tier-dot" style="--c:'+C[i]+'"></i>'+t+'晶洞</span><small>已开启 '+fmt(state.opened[i])+' · 库存 '+fmt(state.stock[i])+'</small><small class="pending-pill">预计新增 +'+fmt(state.pending[i])+'</small><strong>'+(first?gemName(first):'无奖励')+'</strong><span class="next">下一次 K = '+fmt(state.opened[i])+(first?.mega?'<br><span class="gold">'+first.mega.name+(first.mega.shiny?' ✨':'')+'</span>':'')+'</span></button>'
+ }).join('');
+ $('cards').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{$('source').value=btn.dataset.tier;chosen=Number(btn.dataset.tier);onlyMega=false;update();});
+}
+function refreshPool(){
+ $('regionState').textContent='已纳入：'+state.regions.map(x=>x[1]).join('、');
+ $('poolState').textContent=(state.packed?'压缩存档未包含完整个体列表；阿尔宙斯形态可能未纳入，建议导入常规完整存档。':'宝石池为当前存档对应的有序属性池。')+(state.hasUnder?'':' 未检测到地下通道数据，开启计数与库存按 0 处理。');
+ $('pool').innerHTML=state.pools.map((types,t)=>'<b>'+T[t]+'（'+types.length+'）</b><span>'+types.map(x=>ZH[x]).join('、')+'</span>').join('');
+}
+function update(){
+ if(!state)return;
+ chosen=Number($('source').value);limit=Math.min(50000,Math.max(1,count($('scan').value)||5000));$('scan').value=limit;
+ const type=$('type').value,q=$('quality').value;
+ seq=predict(state,chosen,limit);
+ filtered=seq.filter(r=>(!type||r.type===type)&&(q===''||r.tier===Number(q))&&(!onlyMega||r.mega)&&($('scope').value==='all'||$('scope').value==='stock'&&r.inStock||$('scope').value==='available'&&(r.inStock||r.inPending)||$('scope').value==='pending'&&r.inPending));
+ page=0;
+ const f=filtered[0],inStock=filtered.filter(x=>x.inStock).length,inPending=filtered.filter(x=>x.inPending).length;
+ $('searchState').textContent=onlyMega?'仅 MEGA 石':'已扫描 '+fmt(seq.length)+' 次';
+ $('megaOnly').classList.toggle('primary',onlyMega);
+ $('ghost').classList.toggle('primary',type==='ghost'&&q==='3'&&!onlyMega);
+ $('metrics').innerHTML='<div class="metric"><small>下一次符合条件</small><b>'+(f?'第 '+fmt(f.offset)+' 个':'未找到')+'</b><em>'+(f?gemName(f):'可增加扫描次数')+'</em></div><div class="metric"><small>扫描范围内符合</small><b>'+fmt(filtered.length)+'</b><em>所选晶洞序列</em></div><div class="metric"><small>库存内 / 探险预计符合</small><b>'+fmt(inStock)+' / '+fmt(inPending)+'</b><em>现有 '+fmt(state.stock[chosen])+' · 预计新增 '+fmt(state.pending[chosen])+'</em></div>';
+ refreshCards();renderPage();
+}
+function renderPage(){
+ const len=filtered.length,total=Math.max(1,Math.ceil(len/20));page=Math.max(0,Math.min(page,total-1));const part=filtered.slice(page*20,page*20+20);
+ $('rows').innerHTML=part.length?part.map(r=>'<tr class="'+(r.inStock?'row-in':r.inPending?'pending-row':'')+'"><td>第 '+fmt(r.offset)+' 个</td><td>'+fmt(r.k)+'</td><td><span class="badge"><i class="tier-dot" style="--c:'+C[r.tier]+'"></i>'+gemName(r)+'</span></td><td>'+(r.tier>chosen?'<span class="badge up">↑ '+(r.tier-chosen)+' 阶</span>':r.tier<r.requestedTier?'奖励池回退':'—')+'</td><td>'+(r.mega?'<span class="badge stone">'+r.mega.name+(r.mega.shiny?' ✨ 异色':' · 普通')+'</span>':'—')+'</td><td class="'+(r.inStock?'good':r.inPending?'pending-pill':'muted')+'">'+scopeLabel(r)+'</td></tr>').join(''):'<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">扫描范围内没有符合筛选条件的结果</td></tr>';
+ $('pageText').textContent=len?'显示 '+fmt(page*20+1)+'–'+fmt(Math.min(len,page*20+20))+' / '+fmt(len)+' 条':'0 条结果';
+ $('prev').disabled=page<=0;$('next').disabled=page>=total-1;
+}
+$('source').innerHTML=T.map((x,i)=>'<option value="'+i+'">'+x+'晶洞</option>').join('');$('source').value='3';
+$('type').innerHTML+=Object.entries(ZH).map(([k,v])=>'<option value="'+k+'">'+v+'系</option>').join('');
+$('quality').innerHTML+=T.map((x,i)=>'<option value="'+i+'">'+x+'宝石</option>').join('');
+for(const id of ['source','type','quality','scan','scope'])$(id).addEventListener('change',()=>{if(id==='source')onlyMega=false;update()});
+$('ghost').onclick=()=>{$('source').value='3';$('type').value='ghost';$('quality').value='3';onlyMega=false;update()};
+$('megaOnly').onclick=()=>{const next=!onlyMega;$('source').value='4';$('type').value='';$('quality').value='';onlyMega=next;update()};
+$('reset').onclick=()=>{$('type').value='';$('quality').value='';$('scope').value='all';onlyMega=false;update()};
+$('prev').onclick=()=>{page--;renderPage()};$('next').onclick=()=>{page++;renderPage()};
+// v0.6.35 SOLO expedition reward scenario. No calls to the game or network.
+const FUTURE_STARTS=[1,25,50,75,100,150];
+const FUTURE_THEMES={flooded:['water','grass','electric'],volcanic:['fire','rock','ground'],crystal:['ice','psychic','steel'],dark:['ghost','dark','poison'],ancient:['dragon','fighting','fairy'],galleries:['normal','bug','flying'],lush:['grass','bug','fairy'],industrial:['electric','steel','poison'],frozen:['ice','water','flying'],ossuary:['ghost','ground','rock'],hideout:['fighting','dark','normal'],meteor:['dragon','fire','psychic']};
+// Order matters (weighted pick). Extracted from v0.6.35 UNDERGROUND.LOOT.ITEMS.
+const FUTURE_RULES=[{"id":"money","kind":"money","w":[800,765,730,709.5,653,617,617]},{"id":"shards","kind":"shards","w":[20,20,20,20,20,20,20]},{"id":"rare-candy","kind":"item","guard":true,"w":[2,2,6,6,12,12,12]},{"id":"exp-candy-s","kind":"item","guard":true,"w":[30,15,5,0,0,0,0]},{"id":"exp-candy-m","kind":"item","guard":true,"w":[0,15,15,10,5,0,0]},{"id":"exp-candy-xl","kind":"item","guard":true,"w":[0,0,10,15,15,15,15]},{"id":"exp-candy-big","kind":"item","guard":true,"w":[0,0,0,0,10,15,15]},{"id":"stone","kind":"item","of":["fire-stone","water-stone","thunder-stone","leaf-stone","moon-stone"],"guard":true,"w":[3,3,1.5,1.5,0.5,0.5,0.5]},{"id":"stone2","kind":"item","of":["sun-stone","shiny-stone","dusk-stone","dawn-stone","ice-stone"],"guard":true,"w":[0,2,2,2,0.7,0.7,0.7]},{"id":"evo-item","kind":"item","of":["kings-rock","metal-coat","dragon-scale","prism-scale","deep-sea-tooth","deep-sea-scale"],"guard":true,"w":[0,0,0.25,0.75,1,1,1]},{"id":"evo-item-sinnoh","kind":"item","of":["oval-stone","protector","electirizer","magmarizer","reaper-cloth","razor-claw","razor-fang"],"guard":true,"w":[0,0.3,1.4,2.6,3,3,3]},{"id":"berry","kind":"item","of":["cheri-berry","pinap-berry","lansat-berry"],"guard":true,"w":[8,8,8,4,4,2,2]},{"id":"berry2","kind":"item","of":["golden-razz-berry","nanab-berry","enigma-berry","bluk-berry"],"guard":true,"w":[0,5,10,10,20,20,20]},{"id":"starf-berry","kind":"item","guard":true,"w":[0,0,0,0.75,3,4.5,4.5]},{"id":"geode0","kind":"geode","tier":0,"guard":true,"w":[3.2,2.8,2,2,1,1,1]},{"id":"geode1","kind":"geode","tier":1,"guard":true,"w":[0.6,2,2.8,3.2,2.8,2.8,2.8]},{"id":"geode2","kind":"geode","tier":2,"guard":true,"w":[0,0,1,1.6,2.8,3.4,3.4]},{"id":"geode3","kind":"geode","tier":3,"guard":true,"w":[0,0,0,0,0.9,2.4,2.4]},{"id":"geode4","kind":"geode","tier":4,"guard":true,"w":[0,0,0,0,0,0.1,0.3]},{"id":"fossil","kind":"fossil","guard":true,"w":[0,0,0,2,3,4,4]},{"id":"plate","kind":"plate","guard":true,"w":[0,0.15,0.6,0.6,1.2,1.2,1.2]}];
+const FUTURE_ITEM_REGION={"razor-claw":["sinnoh"],"fire-stone":["kanto","unova"],"deep-sea-tooth":["hoenn"],"magmarizer":["sinnoh"],"ice-stone":["sinnoh"],"deep-sea-scale":["hoenn"],"kings-rock":["johto"],"protector":["sinnoh"],"reaper-cloth":["sinnoh"],"dragon-scale":["johto"],"prism-scale":["hoenn"],"water-stone":["kanto","hoenn","unova"],"electirizer":["sinnoh"],"dawn-stone":["sinnoh"],"thunder-stone":["kanto","sinnoh","unova"],"razor-fang":["sinnoh"],"moon-stone":["kanto","hoenn","unova"],"shiny-stone":["kalos","sinnoh","unova"],"sun-stone":["johto","unova","kalos"],"metal-coat":["johto"],"oval-stone":["kanto"],"dusk-stone":["sinnoh","unova","kalos"],"leaf-stone":["kanto","sinnoh","hoenn","unova"]};
+function futureSaveFacts(save){
+ const u=save.under||{},unlock=Number(save.adv?.unlocked),travel=Array.isArray(save.travel?.to)?save.travel.to:null;
+ const opened=(key)=>{const reg=REGIONS.find(x=>x[0]===key);return !!reg&&Number.isFinite(unlock)&&unlock>=reg[3]&&(key==='kanto'||!travel||travel.includes(key)||save.link?.to===key)};
+ const done=(key)=>{const reg=REGIONS.find(x=>x[0]===key);return !!reg&&(unlock>reg[4]||(save.adv?.badges||[]).includes(reg[2]))};
+ const boxed=Array.isArray(save.mons)?save.mons:Array.isArray(save.mz?.m)?save.mz.m.map(x=>Array.isArray(x)?{id:x[1],...((x[7]&&typeof x[7]==='object')?x[7]:{})}:x):[];
+ const owned=[...boxed,...(save.pension?.mons||[]).map(x=>x?.mon),...(u.slots||[]).flatMap(x=>x?.mons||[])];
+ const held=new Set(Object.keys(u.plates||{}).filter(k=>u.plates[k]));
+ for(const mon of owned){const type=ARCEUS[Number(mon?.id)-49301];if(type)held.add(type)}
+ for(const slot of u.slots||[])for(const row of slot?.res?.loot||[])if(Array.isArray(row))for(const item of row)if(item?.k==='plate')held.add(item.type);
+ const dex=save.dex&&typeof save.dex==='object'?save.dex:null;
+ const seen493=!!(save.seen?.[493]||dex?.[493]||(Array.isArray(save.mz?.s)&&save.mz.s.includes(493)));
+ const automaticPlate=done('sinnoh')&&(!!save.wb?.live||!!(save.wb?.fight?.n&&save.wb?.fight?.fallAt&&Date.now()-save.wb.fight.fallAt<7*86400000)||seen493);
+ const plateAmbiguous=done('sinnoh')&&!automaticPlate;
+ const warnings=[];
+ if(!save.adv||!Number.isFinite(unlock))warnings.push('缺少地区进度，掉落池可能不完整');
+ if(!travel)warnings.push('未找到旅行解锁列表，按章节进度推断开放地区');
+ if(!dex)warnings.push('缺少图鉴，合众/卡洛斯化石的开放条件无法完全确认');
+ if(!Array.isArray(save.mons)&&!Array.isArray(save.mz?.m))warnings.push('缺少完整宝可梦列表，已持有的阿尔宙斯形态可能不完整');
+ if(plateAmbiguous)warnings.push('无法仅凭存档确认阿尔宙斯事件是否已开启；可手动设置石板掉落池');
+ if(!save.under)warnings.push('未找到地下通道存档');
+ const deepest=Math.max(count(u.top),count(u.best));
+ const unlockedStarts=FUTURE_STARTS.filter(f=>f===1||deepest>=f);
+ const nextThemes=[];
+ for(const [bay,t] of Object.entries(u.next||{}))if(Object.hasOwn(FUTURE_THEMES,t))nextThemes.push({bay:Number(bay),theme:t});
+ nextThemes.sort((a,b)=>a.bay-b.bay);
+ return {seed:String(save.trainer?.since??'')+':'+String(save.trainer?.id??''),n:Number.isInteger(u.n)&&u.n>=0?u.n:0,best:deepest,unlockedStarts,nextThemes,opened,done,held,dex,automaticPlate,plateAmbiguous,warnings,hasUnder:!!save.under};
+}
+function futureItemOpen(id,facts){
+ if(id.endsWith('-stone')&&!/^(fire|water|thunder|leaf|moon)-/.test(id))return facts.opened(id==='sun-stone'?'johto':'sinnoh');
+ const regions=FUTURE_ITEM_REGION[id]||[];
+ return !regions.length||regions.some(r=>facts.opened(r));
+}
+function futureRules(facts,plateEnabled){
+ const fossilPool=Object.entries(FOSSIL_SPEC).filter(([id,s])=>facts.opened(s[0])&&(!s[2]||facts.dex?.[id]||facts.dex?.[s[2]])).map(([id,s])=>({id:Number(id),reg:s[0]}));
+ return FUTURE_RULES.map(r=>({...r,of:r.kind==='item'?(r.of||[r.id]).filter(id=>futureItemOpen(id,facts)):r.kind==='fossil'?fossilPool:null})).filter(r=>(!r.of||r.of.length)&&(r.kind!=='plate'||plateEnabled));
+}
+function futureWeighted(list,weight,rng){
+ let x=rng()*list.reduce((sum,r)=>sum+weight(r),0);
+ for(const r of list){x-=weight(r);if(x<0)return r}
+ return list[list.length-1];
+}
+function futureBand(f){let b=0;for(let i=0;i<BANDS.length;i++)if(f>=BANDS[i])b=i;return b}
+function futureMakePools(rules){
+ return BANDS.map((_,b)=>[false,true].map(guard=>rules.filter(r=>r.w[b]>0&&(!guard||r.guard))));
+}
+function futureSimOne(facts,pools,seq,start,end,theme,available,random=roll){
+ const mult=(BONUS[start]||1)*1.2,geodes=[0,0,0,0,0],supreme=[],plates=[],byFloor=[];
+ const types=FUTURE_THEMES[theme]||FUTURE_THEMES.flooded;
+ // Independent fixed RNG per real layer. Preserve even the RNG calls in loop conditions.
+ for(let floor=start;floor<=end;floor++){
+  let channel=0;const rng=()=>random(facts.seed,'under',seq+':'+floor,channel++),band=futureBand(floor),hits=[];
+  rng(); // fight money stochastic rounding, even at integer values
+  const reward=(guard)=>{
+   const pool=pools[band][guard?1:0];
+   if(!pool.length)return;
+   const x=futureWeighted(pool,r=>r.w[band],rng);
+   if(x.kind==='item'||x.kind==='fossil'){rng();return}
+   if(x.kind==='geode'){geodes[x.tier]++;hits.push(x.tier);if(x.tier===4)supreme.push(floor);return}
+   if(x.kind==='plate'){
+    if(!available.length)return;
+    const t=futureWeighted(available,p=>types.includes(p)?4:1,rng);available.splice(available.indexOf(t),1);
+    const poolGeo=pool.filter(y=>y.kind==='geode');
+    const conversion=futureWeighted(poolGeo,y=>y.w[band],rng)?.tier??0;
+    plates.push({floor,type:t,conversion}); // not counted as geode unless it later becomes a duplicate
+   }
+  };
+  const rolls=(guard)=>{for(let i=0;i<2;i++)for(let r=0;r<(rng()<mult-1?2:1);r++)reward(guard)};
+  rolls(false);
+  if(floor%10===0){rng();rolls(true)}
+  if(hits.length)byFloor.push({floor,tiers:hits});
+ }
+ return {seq,start,end,geodes,supreme,plates,byFloor};
+}
+function futureCompare(facts,{end,attempts,theme,plateEnabled,carry=true}){
+ const rules=futureRules(facts,plateEnabled),pools=futureMakePools(rules),starts=facts.unlockedStarts.filter(s=>s<=end);
+ const available=Object.keys(PLATE_NAMES).filter(t=>!facts.held.has(t));
+ const alternatives=starts.map(start=>({start,rows:[],totals:[0,0,0,0,0],first:-1,remaining:available.slice()}));
+ // Same K/layer RNG is shared across the start alternatives. Cache only one K at a time.
+ for(let n=0;n<attempts;n++){
+  const rollsByFloor=new Map();
+  const cached=(seed,tag,k,channel)=>{let channels=rollsByFloor.get(k);if(!channels){channels=[];rollsByFloor.set(k,channels)}if(channels[channel]===undefined)channels[channel]=roll(seed,tag,k,channel);return channels[channel]};
+  for(const a of alternatives){
+   if(!carry)a.remaining=available.slice();
+   const r=futureSimOne(facts,pools,facts.n+n,a.start,end,theme,a.remaining,cached);
+   r.geodes.forEach((v,i)=>a.totals[i]+=v);a.rows.push(r);if(a.first<0&&r.supreme.length)a.first=n;
+  }
+ }
+ for(const a of alternatives)delete a.remaining;
+ return alternatives;
+}
+let futureFacts=null,futureResults=[],futureKey=null;
+function initFuture(save){
+ futureFacts=futureSaveFacts(save);futureKey=null;futureResults=[];
+ $('futureTheme').innerHTML=Object.entries(THEMES).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+ // If several known slots differ, select the first upcoming slot, and allow explicit override.
+ $('futureTheme').value=futureFacts.nextThemes[0]?.theme||'flooded';
+ $('futureEnd').value=Math.min(1000,Math.max(200,futureFacts.best));
+ $('futureRuns').value=20;$('futurePlate').value='auto';$('futureCarry').value='carry';
+ $('futureStatus').textContent='当前探险 K = '+fmt(futureFacts.n)+' · 历史最深 '+fmt(futureFacts.best)+' 层';
+ $('futureKnownThemes').textContent=futureFacts.nextThemes.length?'存档中的下一地形：'+futureFacts.nextThemes.map(t=>'槽位 '+(t.bay+1)+' · '+THEMES[t.theme]).join(' / ')+'。未来序列统一按所选地形模拟。':'未读取到下一地形；请选择实际派遣时显示的地形。';
+ updateFuture();
+}
+function futureFloorList(fs){if(!fs.length)return '—';const counts={};for(const f of fs)counts[f]=(counts[f]||0)+1;return Object.entries(counts).map(([f,n])=>f+'层'+(n>1?' ×'+n:'')).join('、')}
+function updateFuture(){
+ if(!futureFacts)return;
+ const facts=futureFacts,end=Math.min(1000,Math.max(1,count($('futureEnd').value)||200)),attempts=Math.min(100,Math.max(1,count($('futureRuns').value)||20));
+ $('futureEnd').value=end;$('futureRuns').value=attempts;
+ const theme=$('futureTheme').value,mode=$('futurePlate').value,plateEnabled=mode==='auto'?facts.automaticPlate:mode==='on';
+ const carry=$('futureCarry').value==='carry';
+ const assumptions=[...facts.warnings];
+ if(end>facts.best)assumptions.push('目标层数超过历史最深层；请确认队伍能到达');
+ if(end<150)assumptions.push('150层之前没有直接至尊晶洞掉落');
+ if(!facts.hasUnder)assumptions.push('没有探险存档，当前 K 只能按 0 模拟');
+ $('futureWarning').textContent=assumptions.join('；')+(assumptions.length?'。':'');
+ if(!facts.hasUnder){$('futureSummary').innerHTML='';$('futureHead').innerHTML='';$('futureBody').innerHTML='<tr><td>需要导入包含 under 的最新存档。</td></tr>';return}
+ const key=JSON.stringify([end,attempts,theme,plateEnabled,carry]);
+ if(key!==futureKey){futureResults=futureCompare(facts,{end,attempts,theme,plateEnabled,carry});futureKey=key}
+ const best=futureResults.slice().sort((a,b)=>b.totals[4]-a.totals[4]||b.start-a.start)[0];
+ const bestCount=best?.totals[4]||0;
+ const leaders=bestCount?futureResults.filter(x=>x.totals[4]===bestCount).map(x=>x.start):[];
+ $('futureSummary').innerHTML=futureResults.map(a=>{
+   const isBest=leaders.includes(a.start),first=a.first<0?'范围内无':('第 '+(a.first+1)+' 次 · '+futureFloorList(a.rows[a.first].supreme));
+   const all=a.totals.reduce((x,y)=>x+y,0),floors=(end-a.start+1)*attempts;
+   return '<div class="future-stat'+(isBest?' future-best':'')+'"><span>'+a.start+'层出发'+(isBest?' · 至尊数最多':'')+'</span><b>'+fmt(a.totals[4])+' <small>个至尊</small></b><em>全部晶洞 '+fmt(all)+' · '+(a.totals[4]/Math.max(1,floors)*100).toFixed(2)+' 个 / 百层</em><em>首次：'+first+'</em></div>';
+ }).join('');
+ $('futureRec').textContent=bestCount?'当前模拟条件下：'+leaders.join('、')+' 层出发的至尊晶洞数量最多（'+bestCount+' 个）。':'当前扫描范围内未发现至尊晶洞；可增加目标层数或探险次数。';
+ $('futureHead').innerHTML='<tr><th>未来探险</th><th>K</th>'+futureResults.map(a=>'<th>'+a.start+'层出发</th>').join('')+'</tr>';
+ const only=$('futureOnly').checked;
+ $('futureBody').innerHTML=Array.from({length:attempts},(_,i)=>{
+  const hits=futureResults.some(a=>a.rows[i].supreme.length);
+  if(only&&!hits)return '';
+  const max=Math.max(0,...futureResults.map(a=>a.rows[i].supreme.length));
+  return '<tr><td>第 '+(i+1)+' 次</td><td>'+fmt(facts.n+i)+'</td>'+futureResults.map(a=>{const r=a.rows[i],n=r.supreme.length;return '<td class="'+(n?'gold':'muted')+(n&&n===max?' future-hit':'')+'">'+(n?'<b>'+n+' 个</b><small>'+futureFloorList(r.supreme)+'</small>':'—')+'</td>'}).join('')+'</tr>';
+ }).join('')||'<tr><td colspan="'+(futureResults.length+2)+'" class="muted">没有符合筛选条件的探险</td></tr>';
+ $('futureNote').textContent='石板池'+(plateEnabled?'开启':'关闭')+' · '+(carry?'假设前序探险均到达目标并保留获得的石板':'每次独立使用当前存档掉落池')+' · '+THEMES[theme]+' · 仅计算直接挖出至尊晶洞，不含重复石板兑换。';
+}
+for(const id of ['futureEnd','futureRuns','futureTheme','futurePlate','futureCarry','futureOnly'])$(id).addEventListener('change',updateFuture);
+$('futureRefresh').onclick=()=>{futureKey=null;updateFuture()};
+
+// Separate, read-only offline planner. The hub save is never modified.
+let plannerSave=null,plannerWorker=null,plannerURL=null,plannerOutput=null,plannerPage=0,friendRoster=null;
+function parisDay(t){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t))}
+function parseFriendRoster(raw,now=Date.now()){
+ const x=typeof raw==='string'?JSON.parse(raw):raw;
+ if(x?.type!=='pokecatch-friend-lend'||!Array.isArray(x.mons)||!x.mons.length||x.mons.length>3000)throw Error('请粘贴有效的好友借用名单 JSON。');
+ const at=Date.parse(x.exportedAt);
+ if(!Number.isFinite(at)||at>now+300000)throw Error('名单导出时间无效，请重新导出。');
+ if(parisDay(at)!==parisDay(now))throw Error('名单已跨越游戏每日刷新时间，请重新导出实时借用名单。');
+ const seen=new Set(),count=new Map();
+ const mons=x.mons.map((m,i)=>{
+   if(!Number.isSafeInteger(m?.friend)||m.friend<1||!Number.isSafeInteger(m.id)||m.id<=0||!Number.isInteger(m.level)||m.level<1||m.level>100||!Number.isInteger(m.rank)||m.rank<0||m.rank>5||!Number.isInteger(m.friendLevel)||m.friendLevel<0||m.friendLevel>4||typeof m.shiny!=='boolean'||typeof m.available!=='boolean')throw Error('第 '+(i+1)+' 个个体字段不完整或无效。');
+   const pos=(count.get(m.friend)||0)+1;count.set(m.friend,pos);
+   if(pos>3)throw Error('好友 '+m.friend+' 的名单超过三只，请重新导出。');
+   const k=m.friend+':'+(typeof m.offer==='string'&&m.offer.length>0&&m.offer.length<=100?m.offer:pos);
+   if(seen.has(k))throw Error('名单存在重复个体。');seen.add(k);
+   return {friend:m.friend,id:m.id,level:m.level,rank:m.rank,shiny:m.shiny,friendLevel:m.friendLevel,available:m.available,cooldown:typeof m.cooldown==='string'?m.cooldown.slice(0,40):null,offer:typeof m.offer==='string'?m.offer.slice(0,100):null,pos,taste:Object.hasOwn(m,'taste')?m.taste:undefined,sb:Number.isFinite(m.sb)&&m.sb>=0&&m.sb<=1000?m.sb:undefined};
+ });
+ return {type:x.type,exportedAt:new Date(at).toISOString(),mons};
+}
+
+// Shared only in the parent page's memory; no localStorage, network or save mutation.
+const friendBus=parent.__rubickFriendRosterBus||(parent.__rubickFriendRosterBus=(()=>{
+ let value=null;const listeners=new Set(),clone=x=>x===null?null:JSON.parse(JSON.stringify(x));
+ return {publish(next){value=clone(next);for(const fn of listeners){try{fn(clone(value))}catch(e){console.error('好友名单同步失败',e)}}},subscribe(fn){listeners.add(fn);if(value!==null)fn(clone(value));}};
+})());
+
+function friendContext(){return friendRoster&&$('friendUse').checked?friendRoster:null}
+function friendInvalidate(){
+ disposePlanner();dailyDispose();plannerOutput=null;dailyOutput=null;$('plannerResult').hidden=true;$('dailyResult').hidden=true;
+ $('plannerStatus').textContent='借用名单已更改，请重新计算。';$('dailyStatus').textContent='借用名单已更改，请重新计算。';
+}
+function friendSummaryText(x){
+ return !x?'':(' · 好友 '+x.available+' 只符合派遣条件'+(x.locked?' · 地区或进度限制 '+x.locked+' 只':'')+(x.unknown?' · 无法识别或不可借用 '+x.unknown+' 只':'')+(x.noTaste?' · '+x.noTaste+' 只缺口味（条件推演）':''));
+}
+function friendInfo(m){
+ const bonus=[0,3,6,10,15][m.friendLevel]||0;
+ return m.friend?'<small class="friend-tag">好友 '+m.friend+' · 第 '+m.friendSlot+' 只'+(bonus?' · 战利品 +'+bonus+'%':'')+'</small>'+(!m.tasteKnown?'<small class="friend-maybe">口味未知 · 条件推演</small>':''):'<small title="'+esc(m.uid)+'">个体 '+esc(m.uid.slice(-7))+'</small>';
+}
+function friendRender(){
+ const r=friendRoster;$('friendLoaded').hidden=!r;
+ if(!r){$('friendSummary').textContent='尚未导入 · 默认只使用自有宝可梦';$('friendRoster').replaceChildren();return}
+ const available=r.mons.filter(m=>m.available).length,unknown=r.mons.filter(m=>m.available&&m.taste===undefined).length;
+ $('friendSummary').textContent=new Set(r.mons.map(m=>m.friend)).size+' 位好友 · '+r.mons.length+' 只 · '+available+' 只名单显示可借用';
+ $('friendTime').textContent='导出于 '+new Date(r.exportedAt).toLocaleString('zh-CN',{hour12:false});
+ $('friendCaution').textContent='每队最多借用 1 只；同一只当日不得重复使用。实际可借用还需满足地区解锁与游戏实时状态。'+(unknown?' '+unknown+' 只缺少口味属性，按无口味加成作条件推演，结果可能偏差。':'')+' 借用状态发生变化后请重新导出名单。好友战利品加成不影响至尊晶洞数量。未来 K 也只按当前名单进行条件推演。';
+ $('friendRoster').innerHTML=r.mons.map(m=>{
+  const pic=plannerSprite(m);
+  return '<div class="planner-mon'+(m.available?'':' friend-disabled')+'">'+(pic?'<img alt="" src="'+esc(pic)+'">':'')+'<div><strong>'+esc(plannerName(m.id)+(m.shiny?' ✦':''))+'</strong><span>Lv.'+m.level+esc(plannerRank(m.rank))+'</span><small>好友 '+m.friend+' · 第 '+m.pos+' 只 · '+(m.available?'可借用':esc(m.cooldown||'不可借用'))+'</small></div></div>';
+ }).join('');
+}
+$('friendImport').onclick=()=>{try{const r=parseFriendRoster($('friendInput').value);friendBus.publish(r);$('friendInput').value='';$('friendMessage').textContent='名单已导入';$('friendImportDetails').open=false}catch(e){$('friendMessage').textContent='导入失败：'+e.message}};
+$('friendClear').onclick=()=>{friendBus.publish(null);$('friendInput').value='';$('friendMessage').textContent='名单已清除'};
+$('friendUse').onchange=friendInvalidate;
+const friendExportCode="(() => {\n  const root = document.querySelector('#evt-pick.open #evt-lend');\n  if (!root || root.hidden || !root.getClientRects().length) {\n    throw new Error('请在游戏的配队窗口中打开「好友借用」标签页，再运行代码。');\n  }\n  const picker = document.querySelector('#evt-pick.open');\n  if (picker.querySelector('#evt-search')?.value.trim() ||\n      picker.querySelector('#evt-shiny.on') ||\n      picker.querySelector('#evt-active:not([hidden]) [data-clear]')) {\n    throw new Error('请先清除搜索条件、异色及其他筛选，再运行代码，以免漏掉好友。');\n  }\n  if (picker.querySelector('#evt-team [data-uid^=\"f:\"]')) {\n    throw new Error('请先将当前配队窗口中已选的借用个体移回好友列表，再运行代码。');\n  }\n  const groups = [...root.querySelectorAll('.evt-lend-grid')];\n  const friends = new Map(), mons = [], seen = new Set();\n  const ranks = ['', 'I', 'II', 'III', 'IV', 'V'];\n  for (const group of groups) {\n    const header = group.previousElementSibling;\n    const levelText = header?.querySelector('.fg-hb > span')?.textContent.trim();\n    const friendLevel = Number(levelText);\n    if (!header?.classList.contains('evt-lend-lv') ||\n        !levelText || !Number.isInteger(friendLevel) || friendLevel < 0 || friendLevel > 4) {\n      throw new Error('无法读取好友等级。请重新打开好友借用列表。');\n    }\n    for (const card of group.querySelectorAll('.pc-cell[data-uid^=\"f:\"]')) {\n      const uid = card.getAttribute('data-uid') || '';\n      if (seen.has(uid)) continue;\n      seen.add(uid);\n      // Use the game's displayed identifier only to group friends; do not export account or individual IDs.\n      const split = uid.lastIndexOf(':');\n      if (split <= 2 || split === uid.length - 1) throw new Error('无法识别借用个体。');\n      const key = uid.slice(2, split);\n      if (!friends.has(key)) friends.set(key, friends.size + 1);\n      const img = card.querySelector('.sprbox img[data-id]');\n      const id = Number(img?.getAttribute('data-id'));\n      const path = img?.getAttribute('src') || '';\n      if (!Number.isSafeInteger(id) || id <= 0 ||\n          !new RegExp('(?:^|/)pokemon/(?:shiny/)?' + id + '\\\\.png(?:[?#]|$)').test(path)) {\n        throw new Error('无法读取某个宝可梦的编号或异色状态。');\n      }\n      const available = !card.classList.contains('evt-lock') && !card.querySelector('.evt-cd');\n      const title = (card.getAttribute('title') || '').split(' · ')[0].normalize('NFKC');\n      const lvl = (available ? card.querySelector('.lvl')?.textContent : '') || '';\n      const match = (lvl.normalize('NFKC') + ' ' + title).match(/(?:Lv\\.?|Nv\\.?|Niv\\.?|Level|等级|等級|レベル|레벨)\\s*(\\d{1,3})(?!\\d)/i)\n        || title.match(/(\\d{1,3})\\s*$/);\n      const level = Number(match?.[1]);\n      const rk = card.querySelector('.rk-n');\n      const rank = rk ? ranks.indexOf(rk.textContent.trim().normalize('NFKC').toUpperCase()) : 0;\n      if (!Number.isInteger(level) || level < 1 || level > 100 || rank < 0 || (rk && rank === 0)) {\n        throw new Error('无法读取某个宝可梦的等级或等阶，请重新打开列表。');\n      }\n      mons.push({\n        friend: friends.get(key), id, level, rank,\n        shiny: /(?:^|\\/)pokemon\\/shiny\\//.test(path),\n        friendLevel, available,\n        cooldown: available ? null : ((card.querySelector('.evt-cd')?.textContent || '').trim() || null)\n      });\n    }\n  }\n  if (!mons.length) throw new Error('当前没有可读取的好友名单。请确认好友列表已加载。');\n  const result = JSON.stringify({ type: 'pokecatch-friend-lend', exportedAt: new Date().toISOString(), mons });\n  const summary = '已读取 ' + friends.size + ' 位好友，' + mons.length + ' 只宝可梦（' + mons.filter(m => m.available).length + ' 只显示可借用）。';\n  if (typeof copy === 'function') {\n    copy(result);\n    console.log(summary + ' 已复制名单，请粘贴到预测网页。');\n  } else if (navigator.clipboard?.writeText) {\n    navigator.clipboard.writeText(result).then(\n      () => console.log(summary + ' 已复制名单，请粘贴到预测网页。'),\n      () => console.log('未能自动复制，请复制下面的 JSON：\\n' + result)\n    );\n  } else {\n    console.log('请复制下面的 JSON：\\n' + result);\n  }\n  return summary;\n})();";
+$('friendExportCode').value=friendExportCode;
+$('friendCopyCode').onclick=async()=>{
+ const msg=$('friendCopyStatus'),box=$('friendExportCode');
+ msg.hidden=false;
+ try {
+  if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+  await navigator.clipboard.writeText(friendExportCode);
+  msg.textContent='已复制代码，请在游戏好友借用列表的 Console 粘贴执行。';
+ }catch{
+  $('friendImportDetails').open=true;$('friendCodeDetails').open=true;
+  box.focus();box.select();
+  let copied=false;try{copied=document.execCommand('copy')}catch{}
+  msg.textContent=copied?'已复制代码，请到游戏控制台执行。':'自动复制不可用，已选中代码，请按 Ctrl+C 手动复制。';
+ }
+};
+
+
+const plannerName=id=>(Number(id)===90125?'圣诞皮卡丘':MON_NAMES[Number(id)])||parent.__pcGuideFacts?.rows?.find(x=>x.id===Number(id))?.nameZh||('#'+id);
+// Both planners use the shared embedded artwork, even when opened before Pokédex.
+let plannerSprites=null;
+function plannerSprite(m){
+ const sprites=plannerSprites||(plannerSprites=parent.__pcGuideSprites||JSON.parse(parent.document.getElementById('guide-sprites').textContent));
+ const a=sprites[m.id];
+ return m.shiny?a?.s||a?.p:a?.p;
+}
+const plannerRank=n=>n>0?' · '+(['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][n]||('等阶 '+n)):'';
+function plannerMon(m){return esc(plannerName(m.id)+(m.shiny?' ✦':'')+' Lv.'+m.level+plannerRank(m.rank)+(m.friend?'（好友 '+m.friend+'）':''))}
+function plannerEnemy(id,lv,rank){return id?esc(plannerName(id)+' · Lv.'+lv+plannerRank(rank)):'—'}
+const plannerCleared=x=>x.floors>=x.from;
+const plannerDug=x=>Math.max(0,x.floors-x.from+1);
+const plannerFailureFloor=x=>Math.max(x.from,x.floors+1);
+function plannerDepthLabel(x){return plannerCleared(x)?x.floors+' 层':'首层未通关'}
+function plannerTime(ms){const min=Math.ceil(ms/60000);return min>=60?Math.floor(min/60)+' 小时 '+min%60+' 分钟':min+' 分钟'}
+function disposePlanner(){
+ if(plannerWorker){plannerWorker.terminate();plannerWorker=null}
+ if(plannerURL){URL.revokeObjectURL(plannerURL);plannerURL=null}
+ $('plannerRun').disabled=!plannerSave?.under||!Number.isInteger(plannerSave.under.n)||!plannerSave.trainer;$('plannerStop').hidden=true;
+}
+function initPlanner(save){
+ disposePlanner();plannerSave=save;plannerOutput=null;plannerPage=0;
+ $('plannerResult').hidden=true;$('plannerStatus').textContent='';
+ const u=save.under||{},facts=futureSaveFacts(save),occupied=new Set((u.slots||[]).map(x=>Number(x?.bay)));
+ const available=facts.nextThemes.filter(x=>!occupied.has(x.bay));
+ const allThemes=Object.entries(THEMES);
+ $('plannerTheme').innerHTML=available.length?available.map(x=>'<option value="'+esc(x.theme)+'">第 '+(x.bay+1)+' 洞 · '+esc(THEMES[x.theme])+'</option>').join(''):allThemes.map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+ $('plannerStart').innerHTML='<option value="auto">自动比较所有已解锁起点</option>'+facts.unlockedStarts.map(x=>'<option value="'+x+'">第 '+x+' 层</option>').join('');
+ const kOK=Number.isSafeInteger(u.n)&&u.n>=0;$('plannerK').disabled=!kOK;$('plannerK').innerHTML=kOK?Array.from({length:100},(_,i)=>'<option value="'+(u.n+i)+'">'+fmt(u.n+i)+(i?'（未来 +'+i+'）':'（当前）')+'</option>').join(''):'<option value="">未识别探险序号</option>';$('plannerK').value=kOK?String(u.n):'';
+ $('plannerNote').textContent=(available.length?'':'未读取到空闲洞的地形；请手动选择游戏显示的实际地形。')+'好友名单可在上方独立导入；未导入时只使用自有宝可梦。使用当前存档可派遣宝可梦，按 v0.6.35 本地战斗规则推演；推荐是已测试组合的最深结果，不保证穷举全盒。未来 K 仅按当前可派遣队伍、出发层与所选地形独立模拟，不提前消耗派遣次数。';
+ $('plannerRun').disabled=!save.under||!Number.isInteger(u.n)||!save.trainer;
+}
+function renderPlannerRoute(reset=false){
+ if(!plannerOutput)return;if(reset)plannerPage=0;const r=plannerOutput,b=r.best;
+ const all=$('plannerScope').value==='all',guard=$('plannerOnlyGuards').checked,cut=b.lost?plannerFailureFloor(b):b.floors;
+ const rows=r.route.filter(x=>(all||x.floor<=cut)&&(!guard||x.guard));
+ const size=30,pages=Math.max(1,Math.ceil(rows.length/size));plannerPage=Math.min(Math.max(0,plannerPage),pages-1);
+ $('plannerRoute').innerHTML=rows.slice(plannerPage*size,(plannerPage+1)*size).map(x=>{
+  const isFailure=b.lost&&x.floor===plannerFailureFloor(b),unreached=x.floor>cut;
+  return '<tr'+(isFailure?' class="planner-lost"':unreached?' class="planner-unreached"':'')+'><td>'+x.floor+(isFailure?' <span class="warn">卡关</span>':'')+'</td><td>'+plannerEnemy(x.wild,x.level,x.rank)+'</td><td>'+(x.extra.length?x.extra.map(a=>plannerEnemy(a[0],x.level,a[1]||0)).join('、'):'—')+'</td><td>'+plannerEnemy(x.guard,x.level,x.guardRank)+'</td><td>'+(x.guard?'守卫前恢复':x.camp?'有':'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="5" class="muted">此范围没有符合条件的敌人。</td></tr>';
+ $('plannerRouteInfo').textContent=rows.length+' 个计划楼层';$('plannerPageInfo').textContent=(plannerPage+1)+' / '+pages;
+ $('plannerPrev').disabled=plannerPage<=0;$('plannerNext').disabled=plannerPage>=pages-1;
+}
+function displayPlanner(r){
+ plannerOutput=r;const b=r.best;
+ $('plannerResult').hidden=false;
+ $('plannerMetrics').innerHTML=[[plannerCleared(b)?'推荐出发层':'测试出发层',b.from+' 层'],['预计通关至',plannerDepthLabel(b)],['预计耗时',plannerTime(b.ms)]].map(([l,v])=>'<div class="metric"><small>'+l+'</small><b>'+esc(v)+'</b></div>').join('');
+ $('plannerTeam').innerHTML=b.members.map(m=>{
+  const pic=plannerSprite(m);
+  return '<div class="planner-mon">'+(pic?'<img alt="" src="'+esc(pic)+'">':'')+'<div><strong>'+esc(plannerName(m.id)+(m.shiny?' ✦':''))+'</strong><span>Lv.'+m.level+esc(plannerRank(m.rank))+'</span>'+friendInfo(m)+'</div></div>';
+ }).join('');
+ $('plannerLoss').textContent=(!plannerCleared(b)?'本方案未通关起始层（实际挖掘 0 层），不建议派遣。可尝试更低的出发层或更高搜索精度。 ':'实际挖掘 '+plannerDug(b)+' 层。 ')+(b.lost?'预计卡关：第 '+plannerFailureFloor(b)+' 层 · '+(b.lost==='guard'?'守卫':'野生敌人')+' · '+plannerName(b.lostFoe)+'。':(b.floors>=1000?'预计完成至最深层 '+b.floors+'。':'未返回明确战败敌人。'));
+ $('plannerAlt').innerHTML=r.alternatives.map(x=>'<tr><td>'+x.members.map(plannerMon).join(' / ')+'</td><td>'+x.from+'</td><td>'+(plannerCleared(x)?esc(plannerDepthLabel(x)):'<span class="warn">首层未通关</span>')+'</td><td>'+(x.lost?esc(plannerName(x.lostFoe)):'—')+'</td></tr>').join('');
+ $('plannerStatus').textContent='K = '+fmt(r.seq)+' · 已完成 '+r.used+' 次推演 · '+r.pool+' 只可派遣宝可梦'+friendSummaryText(r.borrowed);
+ $('plannerScope').value='reached';$('plannerOnlyGuards').checked=false;renderPlannerRoute(true);
+}
+function startPlanner(){
+ if(!plannerSave||plannerWorker)return;
+ if(dailyWorker){dailyDispose();$('dailyStatus').textContent='已停止整体计算';}
+ $('plannerResult').hidden=true;$('plannerRun').disabled=true;$('plannerStop').hidden=false;$('plannerStatus').textContent='正在启动离线计算…';
+ try{
+  const data=parent.document.getElementById('under-planner-worker');if(!data)throw Error('未找到本地计算模块。');
+  plannerURL=URL.createObjectURL(new Blob([parent.__pcReadEngine('under-planner-worker')],{type:'text/javascript'}));
+  const worker=new Worker(plannerURL);plannerWorker=worker;
+  worker.onmessage=({data:m})=>{
+   if(worker!==plannerWorker)return;
+   if(m.type==='progress')$('plannerStatus').textContent=m.text;
+   else if(m.type==='result'){disposePlanner();displayPlanner(m)}
+   else if(m.type==='error'){disposePlanner();$('plannerStatus').textContent='计算失败：'+m.message}
+  };
+  worker.onerror=e=>{if(worker!==plannerWorker)return;disposePlanner();$('plannerStatus').textContent='本地计算模块启动失败：'+(e.message||'浏览器不支持离线 Worker')};
+  worker.postMessage({type:'plan',save:plannerSave,opts:{k:Number($('plannerK').value),theme:$('plannerTheme').value,from:$('plannerStart').value,budget:+$('plannerBudget').value,friendRoster:friendContext()}});
+ }catch(e){disposePlanner();$('plannerStatus').textContent='无法启动计算：'+e.message}
+}
+$('plannerRun').onclick=startPlanner;$('plannerStop').onclick=()=>{disposePlanner();$('plannerStatus').textContent='已停止'};
+for(const id of ['plannerK','plannerTheme','plannerStart','plannerBudget'])$(id).onchange=()=>{disposePlanner();$('plannerResult').hidden=true;$('plannerStatus').textContent='设置已更改，请重新计算。'};
+$('plannerScope').onchange=()=>renderPlannerRoute(true);$('plannerOnlyGuards').onchange=()=>renderPlannerRoute(true);
+$('plannerPrev').onclick=()=>{plannerPage--;renderPlannerRoute()};$('plannerNext').onclick=()=>{plannerPage++;renderPlannerRoute()};
+
+// Daily planner worker is terminated on new import or stopping the search.
+let dailySave=null,dailyWorker=null,dailyURL=null,dailyOutput=null,underView='results',plannerMode='day';
+function dailyDispose(){
+ if(dailyWorker){dailyWorker.terminate();dailyWorker=null}
+ if(dailyURL){URL.revokeObjectURL(dailyURL);dailyURL=null}
+ $('dailyStop').hidden=true;$('dailyRun').disabled=!dailySave?.under||!Number.isInteger(dailySave.under.n)||!dailySave.trainer;
+}
+function initDaily(save){
+ dailyDispose();dailySave=save;dailyOutput=null;$('dailyResult').hidden=true;$('dailyStatus').textContent='';
+ const u=save.under||{},quota=Math.min(10,8+Math.min(2,Math.max(0,Number(u.extra)||0))),parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value])),today=parts.year+'-'+parts.month+'-'+parts.day,sent=u.day===today?Math.max(0,Number(u.sent)||0):0,left=Math.max(0,quota-sent);
+ $('dailyQuota').textContent='今日剩余 '+left+' / '+quota+' 趟 · K = '+(Number.isInteger(u.n)?u.n:'—');
+ const facts=futureSaveFacts(save),occupied=new Set((u.slots||[]).map(x=>Number(x?.bay)));
+ $('dailyTheme').innerHTML='<option value="auto">自动推荐（条件预案）</option>'+Object.entries(THEMES).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'（假设）</option>').join('');
+ $('dailyBoard').textContent=facts.nextThemes.length?'已知洞穴：'+facts.nextThemes.map(x=>'第 '+(x.bay+1)+' 洞 '+THEMES[x.theme]+(occupied.has(x.bay)?'（待回收）':'')).join(' / '):'未读取到已知洞穴；所有地形只能作为待确认的条件预案。';
+ $('dailyRun').disabled=!save.under||!Number.isInteger(u.n)||!save.trainer||left===0;
+}
+function displayDay(r,preview=false){
+ dailyOutput=r;$('dailyResult').hidden=false;
+ $('dailyQuota').textContent='今日剩余 '+r.left+' / '+r.quota+' 趟 · K = '+r.seq;
+ const t=r.total,zero=t.results.filter(x=>!plannerCleared(x)).length;
+ $('dailyMetrics').innerHTML=[['已规划',r.planned+' / '+r.left+' 趟'],['预计至尊晶洞',t.supreme+' 个'],['通关层号合计',fmt(t.floors)+' 层'],['实际挖掘合计',fmt(t.dug)+' 层']].map(([l,v])=>'<div class="metric"><small>'+l+'</small><b>'+esc(v)+'</b></div>').join('');
+ $('dailyConfirmed').textContent=(r.conditional?'已知地形 '+r.known+' 趟：预计至尊 '+r.confirmed.supreme+' 个、通关层号合计 '+fmt(r.confirmed.floors)+' 层；其余为条件预案。':'所有规划趟次已匹配存档中的已知地形。')+' 石板池：'+(r.plateEnabled?'开启':'关闭')+'。'+(zero?' 有 '+zero+' 趟预计首层未通关，不建议直接派遣；可提高搜索精度后重算。':'')+(r.planned<r.left?' 可派遣个体或组队限制不足，未能安排全部剩余趟次。':'');
+ $('dailyTeams').innerHTML=t.results.map(x=>{
+   const cards=x.members.map(m=>{
+    const pic=plannerSprite(m);
+    return '<div class="planner-mon">'+(pic?'<img alt="" src="'+esc(pic)+'">':'')+'<div><strong>'+esc(plannerName(m.id)+(m.shiny?' ✦':''))+'</strong><span>Lv.'+m.level+esc(plannerRank(m.rank))+'</span>'+friendInfo(m)+'</div></div>';
+   }).join('');
+   const condition=x.assumed?'条件预案':('第 '+(x.bay+1)+' 洞'+(x.busy?' · 待回收':''));
+   const sc=x.supremeFloors.length?x.supremeFloors.map(f=>'<span class="badge">'+f+'层</span>').join(''):'';
+   return '<article class="daily-trip'+(x.assumed?' daily-assumed':'')+'"><div class="daily-trip-head"><strong>第 '+(x.idx+1)+' 趟 · '+esc(THEMES[x.theme])+'</strong><small>'+esc(condition)+' · K '+(r.seq+x.idx)+'</small><strong'+(plannerCleared(x)?'':' class="warn"')+'>'+x.from+' 层出发 · '+(plannerCleared(x)?'通关至 '+x.floors+' 层':'首层未通关')+'</strong></div><div class="planner-team">'+cards+'</div><div class="daily-geodes"><b>至尊晶洞 × '+x.supreme+'</b>'+sc+'</div><div class="daily-trip-foot">'+esc(plannerTime(x.ms))+(x.lost?' · 第 '+plannerFailureFloor(x)+' 层卡关：'+esc(plannerName(x.lostFoe)):'')+' · 实际挖掘 '+plannerDug(x)+' 层</div></article>';
+ }).join('');
+ if(!preview)$('dailyStatus').textContent='已完成 '+r.used+' 次推演 · '+r.pool+' 只可派遣宝可梦'+friendSummaryText(r.borrowed);
+}
+function startDaily(){
+ if(!dailySave||dailyWorker)return;
+ if(plannerWorker){disposePlanner();$('plannerStatus').textContent='已停止单趟计算'}
+ $('dailyResult').hidden=true;dailyOutput=null;$('dailyRun').disabled=true;$('dailyStop').hidden=false;$('dailyStatus').textContent='正在启动本地推演…';
+ try{
+  const data=parent.document.getElementById('under-planner-worker');if(!data)throw Error('未找到本地计算模块。');
+  dailyURL=URL.createObjectURL(new Blob([parent.__pcReadEngine('under-planner-worker')],{type:'text/javascript'}));
+  const worker=new Worker(dailyURL);dailyWorker=worker;
+  worker.onmessage=({data:m})=>{
+   if(worker!==dailyWorker)return;
+   if(m.type==='day-progress')$('dailyStatus').textContent=m.text;
+   else if(m.type==='day-preview')displayDay(m,true);
+   else if(m.type==='day-result'){dailyDispose();displayDay(m)}
+   else if(m.type==='error'){dailyDispose();$('dailyStatus').textContent='计算失败：'+m.message}
+  };
+  worker.onerror=e=>{if(worker!==dailyWorker)return;dailyDispose();$('dailyStatus').textContent='本地计算模块启动失败：'+(e.message||'浏览器不支持离线 Worker')};
+  worker.postMessage({type:'day',save:dailySave,opts:{futureTheme:$('dailyTheme').value,precision:$('dailyPrecision').value,plate:$('dailyPlate').value,friendRoster:friendContext()}});
+ }catch(e){dailyDispose();$('dailyStatus').textContent='无法启动计算：'+e.message}
+}
+$('dailyRun').onclick=startDaily;$('dailyStop').onclick=()=>{dailyDispose();$('dailyStatus').textContent=dailyOutput?'已停止，保留已完成的阶段方案':'已停止'};
+for(const id of ['dailyTheme','dailyPrecision','dailyPlate'])$(id).onchange=()=>{dailyDispose();dailyOutput=null;$('dailyResult').hidden=true;$('dailyStatus').textContent='设置已更改，请重新计算。'};
+function setPlannerMode(mode){plannerMode=mode;$('plannerModeDay').setAttribute('aria-pressed',String(mode==='day'));$('plannerModeSingle').setAttribute('aria-pressed',String(mode==='single'));window.hubCrystalView(underView)}
+$('plannerModeDay').onclick=()=>setPlannerMode('day');$('plannerModeSingle').onclick=()=>setPlannerMode('single');
+window.hubCrystalView=view=>{
+ underView=['results','plan','supreme','open'].includes(view)?view:'results';
+ for(const [id,visible] of Object.entries({
+   'expedition-panel':underView==='results','fossil-panel':underView==='results',
+   'planner-switch':underView==='plan','friend-planner-panel':underView==='plan','daily-planner-panel':underView==='plan'&&plannerMode==='day',
+   'under-planner-panel':underView==='plan'&&plannerMode==='single',
+   'future-expedition-panel':underView==='supreme',
+   'crystal-inventory-panel':underView==='open','forecast-panel':underView==='open'
+ }))$(id).hidden=!visible;
+};
+window.hubCrystalView('results');
+friendBus.subscribe(r=>{friendRoster=r;$('friendUse').checked=!!r;friendRender();friendInvalidate()});
+
+window.hubImport=async function(save){state=buildState(save);expedition=expeditionPlans(save);state.pending=expedition.all.geodes.slice();expChoice=-1;$('content').hidden=false;$('empty').hidden=true;refreshPool();showExpedition();initFossils(save);update();initFuture(save);initPlanner(save);initDaily(save);window.hubCrystalView(underView);return state.hasUnder?'已计算 '+expedition.runs.length+' 支探险队伍及晶洞序列':'未发现地下通道数据（按零计数）'};
+setInterval(()=>{refreshExpeditionClock();tickFossils()},15000);
+</script></body></html>
