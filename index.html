@@ -592,8 +592,21 @@ if(typeof module!=='undefined' && module.exports)module.exports=makeAlmanac;
 
 
 
-<script id="hub-resource-loader">(()=>{
- const manifest={"guide-facts":{"url":"./rubick-assets/data/guide-facts.ca5614bb0494b1415c3b.json","units":3282067,"deps":[]},"guide-sprites":{"url":"./rubick-assets/data/guide-sprites.b260275f7058628b8c1f.json","units":100415,"deps":[]},"legend-capture-worker":{"url":"./rubick-assets/engines/legend-capture-worker.5af6753246c96c71db5a.json","units":1601095,"deps":[]},"under-planner-worker":{"url":"./rubick-assets/engines/under-planner-worker.20c204a9d52829dd84bc.json","units":24229,"deps":["legend-capture-worker"]},"tower-351-engine":{"url":"./rubick-assets/engines/tower-351-engine.e151e6b582529d3d25b8.json","units":408651,"deps":["legend-capture-worker"]},"module:crystal":{"url":"./rubick-assets/modules/crystal.cf0e112e50cd459117df.html","units":130820,"deps":["guide-sprites","under-planner-worker"]},"module:egg":{"url":"./rubick-assets/modules/egg.1d310dc21c73e31357ca.html","units":66138,"deps":["guide-facts","guide-sprites"]},"module:factory":{"url":"./rubick-assets/modules/factory.5c7db84bc3d01d2530ee.html","units":26856,"deps":["guide-facts","guide-sprites","under-planner-worker"]},"module:growth":{"url":"./rubick-assets/modules/growth.a755a4a54cdf31605eb5.html","units":87258,"deps":["guide-facts","guide-sprites","under-planner-worker","legend-capture-worker"]},"module:legend":{"url":"./rubick-assets/modules/legend.567637700ee4d92b0c1c.html","units":114476,"deps":["guide-facts","guide-sprites"]},"module:legendanalysis":{"url":"./rubick-assets/modules/legendanalysis.e0c7ec73d77e5d358294.html","units":61169,"deps":["guide-facts","guide-sprites","legend-capture-354-worker"]},"module:legendcatch":{"url":"./rubick-assets/modules/legendcatch.e6dbefd8d583d5c79686.html","units":83945,"deps":["guide-facts","guide-sprites","legend-capture-354-worker"]},"module:legendroam":{"url":"./rubick-assets/modules/legendroam.a734f01da73aec231c9b.html","units":83758,"deps":["guide-facts","guide-sprites","legend-capture-354-worker"]},"module:mega":{"url":"./rubick-assets/modules/mega.5e30359b6bc4585a379e.html","units":23520,"deps":[]},"module:pokedex":{"url":"./rubick-assets/modules/pokedex.ddbee1e7eb1448294d5c.html","units":32598,"deps":["guide-facts","guide-sprites"]},"module:roadshiny":{"url":"./rubick-assets/modules/roadshiny.00ea5a248a82fb6dba61.html","units":50211,"deps":["guide-facts","guide-sprites","legend-capture-worker"]},"module:secrets":{"url":"./rubick-assets/modules/secrets.ecff853b38032f0c5a48.html","units":16255,"deps":["guide-facts","guide-sprites"]},"module:shinycollection":{"url":"./rubick-assets/modules/shinycollection.7e872ffba28c74e1739e.html","units":49629,"deps":["guide-facts","guide-sprites"]},"module:slot":{"url":"./rubick-assets/modules/slot.d07b4872ff7e6cfe5821.html","units":26793,"deps":[]},"module:stabrank":{"url":"./rubick-assets/modules/stabrank.a83b49eaff24a7fca60e.html","units":1554803,"deps":["guide-sprites"]},"module:taste":{"url":"./rubick-assets/modules/taste.97399227bc23ed3a4afc.html","units":89935,"deps":[]},"module:tower":{"url":"./rubick-assets/modules/tower.436d622d810983441058.html","units":30094,"deps":["guide-facts","guide-sprites","tower-351-engine"]},"module:tradedemand":{"url":"./rubick-assets/modules/tradedemand.b849c82a69a9fe37b6b1.html","units":160584,"deps":["guide-sprites"]},"module:tradepredict":{"url":"./rubick-assets/modules/tradepredict.de05881350069f358d9b.html","units":183717,"deps":["guide-sprites"]},"module:tradeschedule":{"url":"./rubick-assets/modules/tradeschedule.dd37e87d4efca5b5c9e3.html","units":27401,"deps":[]},"legend-capture-354-worker":{"url":"./rubick-assets/engines/legend-capture-354-worker.68ced9520281d8df70f6.json","units":425245,"deps":["legend-capture-worker"]}}, pending=new Map(),cache=new Map();
+<script type="text/plain" id="module-palette">
+:root:not([data-theme=dark]){--bg:#f5f3ed;--panel:#fffdfa;--card:#fffdfa;--field:#f8f6f0;--ink:#44514b;--muted:#5f695f;--line:#dcd5c6;--soft:#ede9e0;--rt-action:#ac541e;--rt-focus:#954318;--rt-progress:#ac541e}
+:root[data-theme=dark]{--bg:#101010;--panel:#1c1c1c;--card:#1c1c1c;--field:#171717;--ink:#e1e1e1;--muted:#b1b1b1;--line:#383838;--soft:#282828;--rt-action:#484848;--rt-focus:#efbc91;--rt-progress:#e1b38c}
+:root body :is(button.primary,.tabs button.active,.tabs button[aria-selected=true],.planner-switch button[aria-pressed=true],#lab-friend-panel .btn.primary){background:var(--rt-action)!important;color:#fff!important;border-color:var(--rt-action)!important}
+:root body :is(button,a,select,input,textarea,summary):focus-visible{outline:2px solid var(--rt-focus)!important;outline-offset:2px}
+:root body :is(.bar>i,.bar>span,.exp-progress>div,#lab-progress>span){background:var(--rt-progress)!important}
+:root body :is(input[type=checkbox],input[type=radio]){accent-color:var(--rt-focus)}
+:root body :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+:root body .lab-stats{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+:root body .lab-stat strong{font-size:16px}
+:root body .hero[data-state=uncertain] .hero-kicker{color:var(--hero-status)}
+:root body .hero[data-state=uncertain] .clock{color:var(--hero-status)}
+@media(prefers-reduced-motion:reduce){:root body *{transition-duration:0s!important;scroll-behavior:auto!important}}
+</script><script id="hub-resource-loader">(()=>{
+ const manifest={"guide-facts":{"url":"./rubick-assets/data/guide-facts.ca5614bb0494b1415c3b.json","units":3282067,"deps":[]},"guide-sprites":{"url":"./rubick-assets/data/guide-sprites.b260275f7058628b8c1f.json","units":100415,"deps":[]},"legend-capture-worker":{"url":"./rubick-assets/engines/legend-capture-worker.5af6753246c96c71db5a.json","units":1601095,"deps":[]},"under-planner-worker":{"url":"./rubick-assets/engines/under-planner-worker.20c204a9d52829dd84bc.json","units":24229,"deps":["legend-capture-worker"]},"tower-351-engine":{"url":"./rubick-assets/engines/tower-351-engine.e151e6b582529d3d25b8.json","units":408651,"deps":["legend-capture-worker"]},"module:crystal":{"url":"./rubick-assets/modules/crystal.070f1c734c24c9dfdc3d.html","units":132829,"deps":["guide-sprites","under-planner-worker"]},"module:egg":{"url":"./rubick-assets/modules/egg.1d310dc21c73e31357ca.html","units":66138,"deps":["guide-facts","guide-sprites"]},"module:factory":{"url":"./rubick-assets/modules/factory.5c7db84bc3d01d2530ee.html","units":26856,"deps":["guide-facts","guide-sprites","under-planner-worker"]},"module:growth":{"url":"./rubick-assets/modules/growth.a755a4a54cdf31605eb5.html","units":87258,"deps":["guide-facts","guide-sprites","under-planner-worker","legend-capture-worker"]},"module:legend":{"url":"./rubick-assets/modules/legend.567637700ee4d92b0c1c.html","units":114476,"deps":["guide-facts","guide-sprites"]},"module:legendanalysis":{"url":"./rubick-assets/modules/legendanalysis.5b4d28f98e4e4fd78a86.html","units":62089,"deps":["guide-facts","guide-sprites","legend-capture-354-worker"]},"module:legendcatch":{"url":"./rubick-assets/modules/legendcatch.6049078738f7999e76f3.html","units":84381,"deps":["guide-facts","guide-sprites","legend-capture-354-worker"]},"module:legendroam":{"url":"./rubick-assets/modules/legendroam.d8ad3089608142578640.html","units":84194,"deps":["guide-facts","guide-sprites","legend-capture-354-worker"]},"module:mega":{"url":"./rubick-assets/modules/mega.3d2d06cad0fe1865f9de.html","units":23979,"deps":[]},"module:pokedex":{"url":"./rubick-assets/modules/pokedex.ddbee1e7eb1448294d5c.html","units":32598,"deps":["guide-facts","guide-sprites"]},"module:roadshiny":{"url":"./rubick-assets/modules/roadshiny.00ea5a248a82fb6dba61.html","units":50211,"deps":["guide-facts","guide-sprites","legend-capture-worker"]},"module:secrets":{"url":"./rubick-assets/modules/secrets.ecff853b38032f0c5a48.html","units":16255,"deps":["guide-facts","guide-sprites"]},"module:shinycollection":{"url":"./rubick-assets/modules/shinycollection.7e872ffba28c74e1739e.html","units":49629,"deps":["guide-facts","guide-sprites"]},"module:slot":{"url":"./rubick-assets/modules/slot.d07b4872ff7e6cfe5821.html","units":26793,"deps":[]},"module:stabrank":{"url":"./rubick-assets/modules/stabrank.a83b49eaff24a7fca60e.html","units":1554803,"deps":["guide-sprites"]},"module:taste":{"url":"./rubick-assets/modules/taste.97399227bc23ed3a4afc.html","units":89935,"deps":[]},"module:tower":{"url":"./rubick-assets/modules/tower.436d622d810983441058.html","units":30094,"deps":["guide-facts","guide-sprites","tower-351-engine"]},"module:tradedemand":{"url":"./rubick-assets/modules/tradedemand.b849c82a69a9fe37b6b1.html","units":160584,"deps":["guide-sprites"]},"module:tradepredict":{"url":"./rubick-assets/modules/tradepredict.de05881350069f358d9b.html","units":183717,"deps":["guide-sprites"]},"module:tradeschedule":{"url":"./rubick-assets/modules/tradeschedule.dd37e87d4efca5b5c9e3.html","units":27401,"deps":[]},"legend-capture-354-worker":{"url":"./rubick-assets/engines/legend-capture-354-worker.101cf55d661daa605817.json","units":423497,"deps":["legend-capture-worker"]}}, pending=new Map(),cache=new Map();
  const isEngine=id=>id.endsWith('-worker')||id.endsWith('-engine');
  function load(id){
    if(cache.has(id))return Promise.resolve(cache.get(id));
@@ -606,10 +619,13 @@ if(typeof module!=='undefined' && module.exports)module.exports=makeAlmanac;
      try{
        const url=new URL(meta.url,document.baseURI);
        if(url.origin!==location.origin)throw Error('资源地址异常');
-       const response=await fetch(url,{method:'GET',cache:'force-cache',credentials:'same-origin',signal:controller.signal});
+       for(const policy of ['force-cache','reload']){
+       const response=await fetch(url,{method:'GET',cache:policy,credentials:'same-origin',signal:controller.signal});
        if(!response.ok)throw Error('资源下载失败（'+response.status+'）');
        raw=await response.text();
-       if(raw.length!==meta.units)throw Error('资源不完整，请重试');
+       if(raw.length===meta.units)break;
+       if(policy==='reload')throw Error('资源不完整，请重试');
+       }
      }finally{clearTimeout(timer)}
      await dependencies;
      let value=raw;
@@ -669,7 +685,7 @@ function mount(k){
        }catch(e){reject(e)}
      };
      f.onerror=()=>reject(Error('工具加载失败'));
-     f.srcdoc=html;$('hub-frames').append(f);
+     f.srcdoc=html.replace(/<\/head>/i,()=>'<style>'+document.getElementById('module-palette').textContent+'</style></head>');$('hub-frames').append(f);
    });
    return f;
  })().catch(e=>{retire(k,f);throw e});
@@ -780,7 +796,10 @@ function unpack(raw){let x=JSON.parse(raw.trim().replace(/^\uFEFF/,''));for(let 
  const state='已导入 · 进入工具时自动读取';
  updateState(state);msg('存档已保存在当前页面内存中。');
  try{
-   if(active&&keys.includes(active))await route();
+   if(active&&keys.includes(active)){
+     const requested=active,ok=await route();
+     if(!ok&&active===requested){msg('存档已读入，但当前工具未能完成计算。请关闭弹窗查看原因或重试。');return}
+   }
    $('hub-input').value='';msg('存档已导入，各工具首次进入时自动读取，无需重复导入。');dialog.close();
  }finally{setBusy(false)}
 };
